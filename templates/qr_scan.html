@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escanear QR para Pagar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode@2.3.7/minified/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { min-height:100vh; background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%); color: #e0e0e0; font-family:'Rajdhani',sans-serif; }
+        .container { max-width: 680px; margin: 34px auto; padding: 32px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:24px; }
+        h1 { font-family:'Orbitron',monospace; font-size:2rem; text-align:center; margin-bottom:24px; background:linear-gradient(45deg,#00d4ff,#ff0080,#00ff80); -webkit-background-clip:text; color:transparent; }
+        p { margin-bottom:18px; color:#b8c0ff; }
+        #reader { width:100%; border-radius:20px; overflow:hidden; }
+        .details { margin-top:24px; display:grid; gap:14px; }
+        .detail-row { display:flex; justify-content:space-between; gap:8px; padding:14px 18px; border-radius:14px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); }
+        .detail-row strong { color:#fff; }
+        .detail-row span { color:#d3d8ff; }
+        .button-group { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+        button, a.button { padding: 14px 20px; border:none; border-radius:14px; background:linear-gradient(135deg,#00d4ff,#0099cc); color:#fff; cursor:pointer; text-decoration:none; text-align:center; }
+        button:hover, a.button:hover { opacity:.95; }
+        form { margin-top:12px; }
+        input[type=hidden] { display:none; }
+        .manual-panel { margin-top:22px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:18px; }
+        .manual-panel textarea { width:100%; min-height:120px; border-radius:14px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.08); color:#eef2ff; padding:14px; resize:vertical; }
+        .upload-group { margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+        .upload-group label { color:#c0c9ff; }
+        .upload-group input[type=file] { width:100%; color:#eef2ff; }
+        .links { margin-top:28px; text-align:center; }
+        .links a { color:#00d4ff; margin:0 10px; text-decoration:none; }
+        .status { padding:14px 18px; border-radius:14px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); color:#d0d8ff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Escanear QR para Pagar</h1>
+        <p>Apunta tu cámara al código QR del destinatario y confirma el pago con tu saldo.</p>
+        <div id="reader"></div>
+        <div class="status" id="status">Listo para escanear el código QR.</div>
+
+        <div class="manual-panel">
+            <p>Puedes usar el escáner de cámara si tu equipo tiene una, o bien pegar el contenido del QR/manualmente introducir los datos si no tienes cámara.</p>
+            <textarea id="manual-payload" rows="4" placeholder="Pega aquí el texto del QR, por ejemplo: venepay://pay?phone=04141234567&amount=1500&ref=QR-001&bank=9999&id=V12345678"></textarea>
+            <div class="upload-group">
+                <label for="qr-file">Subir imagen de QR</label>
+                <input type="file" id="qr-file" accept="image/*">
+            </div>
+            <div class="button-group" style="justify-content:flex-start;">
+                <button type="button" onclick="processManualPayload()">Procesar texto QR</button>
+                <button type="button" onclick="processUpload()">Escanear imagen</button>
+                <button type="button" onclick="clearManualPayload()">Borrar texto</button>
+            </div>
+        </div>
+
+        <div class="details" id="scan-details" style="display:none;">
+            <div class="detail-row"><strong>Teléfono destino:</strong> <span id="detail-phone"></span></div>
+            <div class="detail-row"><strong>Cédula/RIF:</strong> <span id="detail-cedula"></span></div>
+            <div class="detail-row"><strong>Banco:</strong> <span id="detail-banco"></span></div>
+            <div class="detail-row"><strong>Monto:</strong> <span id="detail-monto"></span></div>
+            <div class="detail-row"><strong>Referencia QR:</strong> <span id="detail-ref"></span></div>
+        </div>
+
+        <form id="qr-pay-form" action="/procesar" method="post" style="display:none;">
+            <input type="hidden" id="qr_telefono" name="telefono">
+            <input type="hidden" id="qr_cedula" name="cedula">
+            <input type="hidden" id="qr_cod_banco" name="cod_banco">
+            <input type="hidden" id="qr_monto_ves" name="monto_ves">
+            <div class="button-group">
+                <button type="submit">Pagar este QR</button>
+                <button type="button" onclick="restartScanner()">Escanear otro QR</button>
+            </div>
+        </form>
+
+        <div class="links">
+            <a href="/" class="button">Volver al Inicio</a>
+            <a href="/qr_generar" class="button">Generar QR de Cobro</a>
+        </div>
+    </div>
+
+    <script>
+        let html5QrcodeScanner;
+        function parsePayload(text) {
+            try {
+                let queryString = text;
+                if (queryString.startsWith('venepay://')) {
+                    queryString = queryString.replace('venepay://', 'https://example.com/');
+                }
+                const parsedUrl = new URL(queryString);
+                return {
+                    phone: parsedUrl.searchParams.get('phone') || '',
+                    amount: parsedUrl.searchParams.get('amount') || '',
+                    ref: parsedUrl.searchParams.get('ref') || '',
+                    bank: parsedUrl.searchParams.get('bank') || '',
+                    id: parsedUrl.searchParams.get('id') || ''
+                };
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            const data = parsePayload(decodedText);
+            const status = document.getElementById('status');
+            if (!data || !data.phone || !data.amount) {
+                status.textContent = 'QR detectado, pero el formato no es válido para Venepay.';
+                return;
+            }
+            document.getElementById('detail-phone').textContent = data.phone;
+            document.getElementById('detail-cedula').textContent = data.id || 'No disponible';
+            document.getElementById('detail-banco').textContent = data.bank || 'No disponible';
+            document.getElementById('detail-monto').textContent = data.amount;
+            document.getElementById('detail-ref').textContent = data.ref || 'Sin referencia';
+            document.getElementById('qr_telefono').value = data.phone;
+            document.getElementById('qr_cedula').value = data.id;
+            document.getElementById('qr_cod_banco').value = data.bank;
+            document.getElementById('qr_monto_ves').value = data.amount;
+            document.getElementById('scan-details').style.display = 'grid';
+            document.getElementById('qr-pay-form').style.display = 'block';
+            status.textContent = 'QR escaneado correctamente. Confirma el pago.';
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear().catch(() => {});
+            }
+        }
+
+        function onScanFailure(error) {
+            // Ignorar errores de escaneo continuos, solo se usa para depuración si es necesario.
+        }
+
+        function processManualPayload() {
+            const payload = document.getElementById('manual-payload').value.trim();
+            const status = document.getElementById('status');
+            if (!payload) {
+                status.textContent = 'Ingresa el texto del QR primero.';
+                return;
+            }
+            handlePayload(payload);
+        }
+
+        function processUpload() {
+            const fileInput = document.getElementById('qr-file');
+            const status = document.getElementById('status');
+            if (!fileInput.files || !fileInput.files.length) {
+                status.textContent = 'Selecciona un archivo de imagen primero.';
+                return;
+            }
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 1000;
+                    let width = img.naturalWidth;
+                    let height = img.naturalHeight;
+                    if (width > maxSize || height > maxSize) {
+                        const scale = Math.min(maxSize / width, maxSize / height);
+                        width = Math.round(width * scale);
+                        height = Math.round(height * scale);
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const imageData = ctx.getImageData(0, 0, width, height);
+                    const code = jsQR(imageData.data, width, height);
+                    if (code && code.data) {
+                        handlePayload(code.data);
+                    } else {
+                        status.textContent = 'No se encontró un QR válido en la imagen.';
+                    }
+                };
+                img.onerror = function() {
+                    status.textContent = 'No se pudo cargar la imagen del QR.';
+                };
+                img.src = e.target.result;
+            };
+            reader.onerror = function() {
+                const status = document.getElementById('status');
+                status.textContent = 'Error al leer el archivo de imagen.';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handlePayload(text) {
+            const data = parsePayload(text);
+            const status = document.getElementById('status');
+            if (!data || !data.phone || !data.amount) {
+                status.textContent = 'QR detectado, pero el formato no es válido para Venepay.';
+                return;
+            }
+            document.getElementById('detail-phone').textContent = data.phone;
+            document.getElementById('detail-cedula').textContent = data.id || 'No disponible';
+            document.getElementById('detail-banco').textContent = data.bank || 'No disponible';
+            document.getElementById('detail-monto').textContent = data.amount;
+            document.getElementById('detail-ref').textContent = data.ref || 'Sin referencia';
+            document.getElementById('qr_telefono').value = data.phone;
+            document.getElementById('qr_cedula').value = data.id;
+            document.getElementById('qr_cod_banco').value = data.bank;
+            document.getElementById('qr_monto_ves').value = data.amount;
+            document.getElementById('scan-details').style.display = 'grid';
+            document.getElementById('qr-pay-form').style.display = 'block';
+            status.textContent = 'QR procesado correctamente. Confirma el pago.';
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear().catch(() => {});
+            }
+        }
+
+        function clearManualPayload() {
+            document.getElementById('manual-payload').value = '';
+            document.getElementById('status').textContent = 'Texto borrado. Pega otro texto de QR si quieres.';
+        }
+
+        function restartScanner() {
+            document.getElementById('scan-details').style.display = 'none';
+            document.getElementById('qr-pay-form').style.display = 'none';
+            document.getElementById('status').textContent = 'Listo para escanear el código QR.';
+            initScanner();
+        }
+
+        function initScanner() {
+            const reader = document.getElementById('reader');
+            html5QrcodeScanner = new Html5Qrcode('reader');
+            Html5Qrcode.getCameras().then(cameras => {
+                if (cameras && cameras.length) {
+                    const cameraId = cameras[0].id;
+                    html5QrcodeScanner.start(
+                        cameraId,
+                        { fps: 10, qrbox: { width: 250, height: 250 } },
+                        onScanSuccess,
+                        onScanFailure
+                    ).catch(err => {
+                        document.getElementById('status').textContent = 'No se pudo iniciar la cámara: ' + err;
+                    });
+                } else {
+                    document.getElementById('status').textContent = 'No se encontraron cámaras disponibles.';
+                }
+            }).catch(err => {
+                document.getElementById('status').textContent = 'Error al acceder a la cámara: ' + err;
+            });
+        }
+
+        initScanner();
+    </script>
+</body>
+</html>

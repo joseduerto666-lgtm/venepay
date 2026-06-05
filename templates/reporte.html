@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de Transacciones - VenePay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(120, 219, 226, 0.3) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(120deg); }
+            66% { transform: translateY(10px) rotate(240deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 50px auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(120, 219, 226, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5em;
+            text-align: center;
+            background: linear-gradient(45deg, #00d4ff, #ff0080, #00ff80);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.2); }
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        th, td {
+            padding: 15px 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: linear-gradient(45deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 128, 0.1));
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #00d4ff;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        tr {
+            transition: all 0.3s ease;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.2);
+        }
+
+        td {
+            color: #e0e0e0;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status.aprobado {
+            background: rgba(0, 255, 128, 0.2);
+            color: #00ff80;
+            border: 1px solid rgba(0, 255, 128, 0.3);
+        }
+
+        .back {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .back a {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-family: 'Orbitron', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .back a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+        }
+
+        .back a:hover::before {
+            left: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            th, td {
+                padding: 8px 5px;
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reporte de Transacciones</h1>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <div>
+                {% if total_count is defined %}
+                <p style="color:#00d4ff;">Mostrando página {{ page }} de {{ total_pages }} — {{ total_count }} transacciones</p>
+                {% endif %}
+            </div>
+            <div>
+                <a href="{{ url_for('reporte_export') }}" style="display:inline-block; padding:10px 16px; background:#00d4ff; color:#fff; text-decoration:none; border-radius:10px;">Exportar CSV</a>
+            </div>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cédula</th>
+                        <th>Teléfono</th>
+                        <th>Banco</th>
+                        <th>Monto USD</th>
+                        <th>Monto VES</th>
+                        <th>Tasa</th>
+                        <th>Usuario</th>
+                        <th>Referencia</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaccion in transacciones %}
+                    {% if session.get('admin') or (transaccion['cedula'] != 'ADMIN' and (transaccion.get('usuario') != 'admin')) %}
+                    <tr>
+                        <td><a href="/transaccion/{{ transaccion['id'] }}">{{ transaccion['id'] }}</a></td>
+                        <td>{{ transaccion['cedula'] }}</td>
+                        <td>{{ transaccion['telefono_destino'] }}</td>
+                        <td>{{ transaccion.get('banco_nombre') or '-' }}</td>
+                        <td>${{ "%.2f"|format(transaccion.get('monto_usd', 0) or 0) }}</td>
+                        <td>Bs.{{ "%.2f"|format(transaccion.get('monto_ves', 0) or 0) }}</td>
+                        <td>{% if transaccion.get('tasa_bcv') is not none %}{{ "%.2f"|format(transaccion.get('tasa_bcv')) }}{% else %}-{% endif %}</td>
+                        <td>{{ transaccion.get('usuario') or '-' }}</td>
+                        <td><a href="/transaccion/{{ transaccion['id'] }}">{{ transaccion.get('referencia') or '-' }}</a></td>
+                        <td>{{ transaccion.get('fecha') or '-' }}</td>
+                        <td><span class="status aprobado">{{ transaccion.get('estatus') or '-' }}</span></td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if total_pages is defined and total_pages > 1 %}
+        <div style="display:flex; justify-content:center; gap:12px; margin-top:20px;">
+            {% if prev_page %}
+                <a href="{{ url_for('reporte', page=prev_page) }}" style="padding:10px 16px; background: rgba(0, 212, 255, 0.15); color:#e0e0e0; text-decoration:none; border-radius:10px;">← Página anterior</a>
+            {% endif %}
+            {% if next_page %}
+                <a href="{{ url_for('reporte', page=next_page) }}" style="padding:10px 16px; background: rgba(0, 212, 255, 0.15); color:#e0e0e0; text-decoration:none; border-radius:10px;">Página siguiente →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        <div class="back">
+            <a href="/">← Volver al Inicio</a>
+        </div>
+    </div>
+
+    <script>
+        // Add some futuristic effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach((row, index) => {
+                row.style.animationDelay = `${index * 0.1}s`;
+                row.style.animation = 'fadeInUp 0.5s ease-out forwards';
+                row.style.opacity = '0';
+                row.style.transform = 'translateY(20px)';
+            });
+        });
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
