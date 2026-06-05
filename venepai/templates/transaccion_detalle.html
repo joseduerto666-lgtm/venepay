@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Detalle Transacción</title>
+</head>
+<body>
+    <h1>Detalle de Transacción</h1>
+    <ul>
+        <li>ID: {{ transaccion['id'] }}</li>
+        <li>Cédula: {{ transaccion['cedula'] }}</li>
+        <li>Teléfono destino: {{ transaccion['telefono_destino'] }}</li>
+        <li>Banco: {{ transaccion['banco_nombre'] or '-' }}</li>
+        <li>Monto USD: {{ transaccion['monto_usd'] }}</li>
+        <li>Monto VES: {{ transaccion['monto_ves'] }}</li>
+        <li>Tasa BCV: {{ transaccion['tasa_bcv'] }}</li>
+        <li>Usuario: {{ transaccion['usuario'] or '-' }}</li>
+        <li>Referencia: {{ transaccion['referencia'] }}</li>
+        <li>Fecha: {{ transaccion['fecha'] }}</li>
+        <li>Estado: {{ transaccion['estatus'] }}</li>
+    </ul>
+    <p><a href="/reporte">Volver al reporte</a></p>
+</body>
+</html>

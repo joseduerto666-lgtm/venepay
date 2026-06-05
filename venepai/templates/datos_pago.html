@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Mis Datos Pago Móvil</title>
+</head>
+<body>
+    <h1>Mis Datos de Pago Móvil</h1>
+    <form method="post" action="/usuario/datos_pago">
+        <label>Cédula/RIF: <input name="cedula" value="{{ datos.cedula if datos }}" /></label><br/>
+        <label>Teléfono (ej. 04141234567): <input name="telefono" value="{{ datos.telefono_pago if datos }}" /></label><br/>
+        <label>Banco:
+            <select name="banco_codigo">
+                {% for code, name in bancos.items() %}
+                <option value="{{ code }}" {% if datos and datos.banco_codigo==code %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </label><br/>
+        <button type="submit">Guardar</button>
+    </form>
+    <p><a href="/">Volver</a></p>
+</body>
+</html>

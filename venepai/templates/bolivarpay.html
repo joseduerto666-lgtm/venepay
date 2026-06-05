@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BolívarPay — Billetera Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #CF102D;
+  --primary-dark: #a50d24;
+  --gold: #FFD700;
+  --gold-soft: #F5C518;
+  --bg: #0a0a0a;
+  --bg2: #141414;
+  --bg3: #1c1c1c;
+  --bg4: #242424;
+  --border: rgba(255,255,255,0.07);
+  --text: #f0f0f0;
+  --muted: #888;
+  --green: #22c55e;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-weight:400;
+  min-height:100vh;overflow-x:hidden;
+}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+
+/* ===== LOGIN ===== */
+#screen-login{
+  background: linear-gradient(135deg,#0a0a0a 0%,#1a0508 50%,#0a0a0a 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;
+}
+.login-box{
+  width:100%;max-width:400px;
+}
+.login-logo{
+  text-align:center;margin-bottom:2.5rem;
+}
+.logo-mark{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:72px;height:72px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  border-radius:20px;margin-bottom:1rem;
+  font-size:2rem;
+  box-shadow:0 8px 32px rgba(207,16,45,0.4);
+}
+.login-logo h1{
+  font-size:1.8rem;font-weight:700;
+  background:linear-gradient(90deg,#fff,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.login-logo p{font-size:0.82rem;color:var(--muted);margin-top:0.2rem;}
+
+.tab-row{
+  display:flex;background:var(--bg2);border-radius:var(--radius-sm);
+  padding:4px;margin-bottom:1.5rem;
+}
+.tab-btn{
+  flex:1;padding:0.6rem;border:none;background:transparent;
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:500;
+  border-radius:8px;cursor:pointer;transition:all 0.2s;
+}
+.tab-btn.active{background:var(--bg3);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+
+.form-group{margin-bottom:1rem;}
+.form-label{font-size:0.78rem;color:var(--muted);font-weight:500;margin-bottom:0.4rem;display:block;letter-spacing:0.03em;}
+.form-input{
+  width:100%;background:var(--bg2);border:1px solid var(--border);
+  color:var(--text);padding:0.85rem 1rem;border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif;font-size:0.95rem;outline:none;
+  transition:border-color 0.2s;
+}
+.form-input:focus{border-color:var(--primary);}
+.form-input::placeholder{color:var(--muted);}
+
+.btn-main{
+  width:100%;padding:0.9rem;border:none;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;margin-top:0.5rem;
+  box-shadow:0 4px 16px rgba(207,16,45,0.35);
+}
+.btn-main:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(207,16,45,0.45);}
+.btn-main:active{transform:translateY(0);}
+
+
+
+/* ===== APP SHELL ===== */
+#screen-app{display:none;flex-direction:column;min-height:100vh;}
+#screen-app.active{display:flex;}
+
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,10,10,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 1.2rem;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-logo{
+  font-size:1.1rem;font-weight:700;
+  background:linear-gradient(90deg,#fff,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.topbar-right{display:flex;align-items:center;gap:0.8rem;}
+.topbar-badge{
+  font-size:0.7rem;background:rgba(207,16,45,0.15);
+  color:var(--primary);border:1px solid rgba(207,16,45,0.3);
+  padding:0.2rem 0.6rem;border-radius:20px;font-weight:600;
+}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--gold));
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;font-weight:700;color:#fff;cursor:pointer;
+}
+
+.app-content{flex:1;overflow-y:auto;padding-bottom:80px;}
+
+/* PAGES */
+.page{display:none;padding:1.2rem;}
+.page.active{display:block;}
+
+/* Bottom Nav */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(14,14,14,0.97);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  height:70px;padding:0 0.5rem;z-index:100;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:0.25rem;padding:0.4rem;border:none;background:transparent;
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.65rem;
+  font-weight:500;cursor:pointer;transition:color 0.2s;border-radius:12px;
+}
+.nav-item.active{color:var(--primary);}
+.nav-item svg{width:22px;height:22px;}
+.nav-item.qr-btn{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;border-radius:16px;width:52px;height:52px;
+  box-shadow:0 4px 16px rgba(207,16,45,0.4);
+  margin-top:-16px;padding:0;
+}
+.nav-item.qr-btn svg{width:24px;height:24px;}
+
+/* ===== CARD ===== */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.2rem;margin-bottom:1rem;
+}
+.card-sm{border-radius:var(--radius-sm);padding:1rem;}
+
+/* ===== HOME ===== */
+.balance-card{
+  background:linear-gradient(135deg,#1a0508 0%,#2d0a10 50%,#1a0508 100%);
+  border:1px solid rgba(207,16,45,0.2);border-radius:20px;
+  padding:1.5rem;margin-bottom:1.2rem;position:relative;overflow:hidden;
+}
+.balance-card::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:150px;height:150px;
+  background:radial-gradient(circle,rgba(207,16,45,0.15),transparent 70%);
+}
+.balance-label{font-size:0.75rem;color:rgba(255,255,255,0.5);font-weight:500;letter-spacing:0.05em;margin-bottom:0.3rem;}
+.balance-usd{font-size:2.4rem;font-weight:700;color:#fff;line-height:1;}
+.balance-usd span{font-size:1.2rem;font-weight:400;opacity:0.6;margin-right:0.2rem;}
+.balance-bs{font-size:0.9rem;color:var(--gold);margin-top:0.4rem;font-weight:500;}
+.balance-row{display:flex;justify-content:space-between;align-items:flex-end;}
+.balance-user{font-size:0.78rem;color:rgba(255,255,255,0.4);}
+
+.rate-badge{
+  display:inline-flex;align-items:center;gap:0.4rem;
+  background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.2);
+  padding:0.35rem 0.8rem;border-radius:20px;font-size:0.75rem;
+  color:var(--gold);font-weight:500;margin-bottom:1.2rem;
+}
+.rate-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse2 2s infinite;}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.quick-actions{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;
+  margin-bottom:1.2rem;
+}
+.qa-item{
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:0.9rem 0.5rem;cursor:pointer;transition:all 0.2s;
+}
+.qa-item:hover{border-color:var(--primary);background:rgba(207,16,45,0.06);}
+.qa-icon{
+  width:40px;height:40px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+}
+.qa-label{font-size:0.68rem;color:var(--muted);font-weight:500;text-align:center;}
+
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;}
+.section-title{font-size:0.85rem;font-weight:600;color:var(--text);}
+.section-link{font-size:0.78rem;color:var(--primary);cursor:pointer;}
+
+.tx-item{
+  display:flex;align-items:center;gap:0.9rem;
+  padding:0.8rem 0;border-bottom:1px solid var(--border);
+}
+.tx-item:last-child{border-bottom:none;}
+.tx-icon{
+  width:40px;height:40px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.tx-info{flex:1;}
+.tx-name{font-size:0.88rem;font-weight:500;color:var(--text);}
+.tx-date{font-size:0.72rem;color:var(--muted);margin-top:0.1rem;}
+.tx-amount{text-align:right;}
+.tx-usd{font-size:0.9rem;font-weight:600;}
+.tx-bs{font-size:0.7rem;color:var(--muted);margin-top:0.1rem;}
+.tx-in{color:var(--green);}
+.tx-out{color:var(--red);}
+
+/* ===== TRANSFER ===== */
+.bank-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:0.7rem;
+  margin-bottom:1.2rem;
+}
+.bank-item{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:0.9rem;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:0.7rem;
+}
+.bank-item:hover,.bank-item.selected{border-color:var(--primary);background:rgba(207,16,45,0.06);}
+.bank-logo{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.7rem;font-weight:700;color:#fff;flex-shrink:0;
+}
+.bank-name{font-size:0.78rem;font-weight:500;color:var(--text);}
+
+.amount-display{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.5rem;text-align:center;margin-bottom:1rem;
+}
+.amount-big{
+  font-size:2.8rem;font-weight:700;color:var(--text);
+  font-family:'DM Mono',monospace;outline:none;
+  background:transparent;border:none;width:100%;text-align:center;
+}
+.amount-bs-equiv{font-size:0.85rem;color:var(--gold);margin-top:0.3rem;}
+.amount-fee{font-size:0.75rem;color:var(--muted);margin-top:0.2rem;}
+
+/* ===== QR ===== */
+.qr-container{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:2rem;text-align:center;
+}
+.qr-code{
+  width:200px;height:200px;margin:0 auto 1.2rem;
+  background:#fff;border-radius:12px;padding:12px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.qr-inner{
+  width:100%;height:100%;
+  background:
+    repeating-linear-gradient(0deg,#000 0,#000 8px,transparent 8px,transparent 16px),
+    repeating-linear-gradient(90deg,#000 0,#000 8px,transparent 8px,transparent 16px);
+  background-size:16px 16px,16px 16px;
+  opacity:0.85;position:relative;
+}
+.qr-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:40px;height:40px;background:#fff;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+}
+.qr-name{font-size:1.1rem;font-weight:600;margin-bottom:0.3rem;}
+.qr-id{font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--muted);}
+.qr-amount-input{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);padding:0.75rem 1rem;border-radius:var(--radius-sm);
+  font-family:'DM Mono',monospace;font-size:1.1rem;
+  text-align:center;width:100%;outline:none;margin:1rem 0;
+}
+
+/* ===== ADMIN ===== */
+.admin-badge{
+  display:inline-flex;align-items:center;gap:0.4rem;
+  background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.25);
+  color:var(--gold);font-size:0.72rem;font-weight:600;
+  padding:0.25rem 0.7rem;border-radius:20px;margin-bottom:1rem;
+  letter-spacing:0.05em;
+}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.8rem;margin-bottom:1rem;}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:1rem;
+}
+.stat-val{font-size:1.5rem;font-weight:700;font-family:'DM Mono',monospace;}
+.stat-lbl{font-size:0.72rem;color:var(--muted);margin-top:0.2rem;}
+
+.user-list-item{
+  display:flex;align-items:center;gap:0.9rem;
+  padding:0.9rem 0;border-bottom:1px solid var(--border);
+}
+.user-list-item:last-child{border-bottom:none;}
+.user-avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--gold));
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;font-weight:700;color:#fff;flex-shrink:0;
+}
+.user-info{flex:1;}
+.user-name{font-size:0.88rem;font-weight:500;}
+.user-bal{font-size:0.72rem;color:var(--muted);}
+.btn-add-funds{
+  background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);
+  color:var(--green);font-size:0.72rem;font-weight:600;
+  padding:0.3rem 0.7rem;border-radius:8px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all 0.2s;
+}
+.btn-add-funds:hover{background:rgba(34,197,94,0.22);}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);
+  z-index:200;display:none;align-items:flex-end;justify-content:center;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:24px 24px 0 0;width:100%;max-width:480px;
+  padding:1.5rem;padding-bottom:2rem;
+  animation:slideup 0.3s ease;
+}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{
+  width:40px;height:4px;background:var(--bg4);border-radius:2px;
+  margin:0 auto 1.2rem;
+}
+.modal-title{font-size:1.1rem;font-weight:600;margin-bottom:1.2rem;}
+
+/* TOAST */
+.toast{
+  position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:12px;padding:0.75rem 1.2rem;
+  font-size:0.85rem;font-weight:500;z-index:300;
+  transition:transform 0.3s ease;white-space:nowrap;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.success{border-color:rgba(34,197,94,0.4);color:var(--green);}
+.toast.error{border-color:rgba(239,68,68,0.4);color:var(--red);}
+
+/* MISC */
+.tag{
+  display:inline-block;font-size:0.68rem;font-weight:600;
+  padding:0.15rem 0.5rem;border-radius:6px;
+}
+.tag-green{background:rgba(34,197,94,0.12);color:var(--green);}
+.tag-red{background:rgba(239,68,68,0.12);color:var(--red);}
+.tag-blue{background:rgba(59,130,246,0.12);color:var(--blue);}
+.tag-gold{background:rgba(255,215,0,0.1);color:var(--gold);}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1rem 0;}
+
+.page-title{font-size:1.2rem;font-weight:700;margin-bottom:1.2rem;}
+.page-sub{font-size:0.82rem;color:var(--muted);margin-top:-0.8rem;margin-bottom:1.2rem;}
+
+.btn-outline{
+  border:1px solid var(--border);background:transparent;
+  color:var(--text);padding:0.75rem 1.2rem;border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;
+  cursor:pointer;transition:all 0.2s;width:100%;margin-bottom:0.8rem;
+}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary);}
+.btn-danger{
+  border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);
+  color:var(--red);
+}
+
+@media(min-width:480px){
+  .bottom-nav,.topbar,.app-content{max-width:480px;left:50%;transform:translateX(-50%);}
+  .bottom-nav{position:fixed;}
+  #screen-app{align-items:center;}
+  .app-content{width:480px;}
+  .modal{border-radius:24px;margin-bottom:2rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== LOGIN ===== -->
+<div id="screen-login" class="screen active">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-mark">🇻🇪</div>
+      <h1>BolívarPay</h1>
+      <p>Billetera digital venezolana</p>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="authTab('login')">Iniciar Sesión</button>
+      <button class="tab-btn" onclick="authTab('register')">Crear Cuenta</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login">
+      <div class="form-group">
+        <label class="form-label">CÉDULA O CORREO</label>
+        <input class="form-input" id="login-user" type="text" placeholder="V-12345678 o correo@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">CONTRASEÑA</label>
+        <input class="form-input" id="login-pass" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn-main" onclick="doLogin()">ENTRAR</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-register" style="display:none">
+      <div class="form-group">
+        <label class="form-label">NOMBRE COMPLETO</label>
+        <input class="form-input" id="reg-name" type="text" placeholder="Juan Pérez">
+      </div>
+      <div class="form-group">
+        <label class="form-label">CÉDULA DE IDENTIDAD</label>
+        <input class="form-input" id="reg-ci" type="text" placeholder="V-12345678">
+      </div>
+      <div class="form-group">
+        <label class="form-label">CORREO ELECTRÓNICO</label>
+        <input class="form-input" id="reg-email" type="email" placeholder="correo@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">TELÉFONO</label>
+        <input class="form-input" id="reg-phone" type="tel" placeholder="0412-1234567">
+      </div>
+      <div class="form-group">
+        <label class="form-label">CONTRASEÑA</label>
+        <input class="form-input" id="reg-pass" type="password" placeholder="Mínimo 8 caracteres">
+      </div>
+      <button class="btn-main" onclick="doRegister()">CREAR CUENTA</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="screen-app" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">BolívarPay</div>
+    <div class="topbar-right">
+      <div class="topbar-badge" id="top-badge">USUARIO</div>
+      <div class="avatar" id="top-avatar" onclick="goPage('perfil')">JP</div>
+    </div>
+  </div>
+
+  <div class="app-content">
+    <!-- HOME -->
+    <div id="page-home" class="page active">
+      <div class="balance-card">
+        <div class="balance-label">SALDO DISPONIBLE</div>
+        <div class="balance-row">
+          <div>
+            <div class="balance-usd"><span>$</span><span id="bal-usd">0.00</span></div>
+            <div class="balance-bs" id="bal-bs">Bs. 0,00</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:0.7rem;color:rgba(255,255,255,0.3);">USUARIO</div>
+            <div style="font-size:0.85rem;font-weight:500;" id="home-username">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rate-badge">
+        <div class="rate-dot"></div>
+        Tasa BCV: <strong id="rate-display">Bs. 0,00</strong> / $1
+      </div>
+
+      <div class="quick-actions">
+        <div class="qa-item" onclick="goPage('transferir')">
+          <div class="qa-icon" style="background:rgba(59,130,246,0.15)">↗️</div>
+          <div class="qa-label">Transferir</div>
+        </div>
+        <div class="qa-item" onclick="goPage('pagoMovil')">
+          <div class="qa-icon" style="background:rgba(34,197,94,0.15)">📱</div>
+          <div class="qa-label">Pago Móvil</div>
+        </div>
+        <div class="qa-item" onclick="goPage('qr')">
+          <div class="qa-icon" style="background:rgba(207,16,45,0.15)">⬛</div>
+          <div class="qa-label">QR</div>
+        </div>
+        <div class="qa-item" onclick="goPage('historial')">
+          <div class="qa-icon" style="background:rgba(255,215,0,0.12)">📋</div>
+          <div class="qa-label">Historial</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">Últimas transacciones</div>
+          <div class="section-link" onclick="goPage('historial')">Ver todo →</div>
+        </div>
+        <div id="recent-tx"></div>
+      </div>
+    </div>
+
+    <!-- TRANSFERIR -->
+    <div id="page-transferir" class="page">
+      <div class="page-title">Transferir</div>
+      <p class="page-sub">Envía dólares a otro usuario de BolívarPay</p>
+
+      <div class="card card-sm">
+        <div class="form-group">
+          <label class="form-label">DESTINATARIO (CÉDULA O @USUARIO)</label>
+          <input class="form-input" id="tr-dest" placeholder="V-12345678 o @usuario">
+        </div>
+        <div class="form-group">
+          <label class="form-label">MONTO EN DÓLARES</label>
+          <input class="form-input" id="tr-amount" type="number" step="0.01" placeholder="0.00" oninput="calcTransfer()">
+        </div>
+        <div id="tr-calc" style="background:var(--bg3);border-radius:var(--radius-sm);padding:0.9rem;margin-bottom:1rem;font-size:0.82rem;display:none;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+            <span style="color:var(--muted)">Monto</span><span id="tr-calc-usd">$0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+            <span style="color:var(--muted)">Equivalente Bs.</span><span id="tr-calc-bs" style="color:var(--gold)">Bs. 0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+            <span style="color:var(--muted)">Comisión plataforma (2%)</span><span id="tr-calc-fee" style="color:var(--red)">-$0.00</span>
+          </div>
+          <hr style="border-color:var(--border);margin:0.6rem 0;">
+          <div style="display:flex;justify-content:space-between;font-weight:600;">
+            <span>Recibirá</span><span id="tr-calc-net" style="color:var(--green)">$0.00</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">CONCEPTO (OPCIONAL)</label>
+          <input class="form-input" id="tr-concept" placeholder="Pago de servicio...">
+        </div>
+        <button class="btn-main" onclick="doTransfer()">CONFIRMAR TRANSFERENCIA</button>
+      </div>
+    </div>
+
+    <!-- PAGO MÓVIL -->
+    <div id="page-pagoMovil" class="page">
+      <div class="page-title">Pago Móvil</div>
+      <p class="page-sub">Envía bolívares a cualquier banco del país</p>
+
+      <div class="card card-sm">
+        <div class="form-group">
+          <label class="form-label">BANCO DESTINO</label>
+          <select class="form-input" id="pm-bank">
+            <option value="">Seleccionar banco...</option>
+            <option>Banco de Venezuela (0102)</option>
+            <option>Banesco (0134)</option>
+            <option>Banco Mercantil (0105)</option>
+            <option>BBVA Provincial (0108)</option>
+            <option>Banco Bicentenario (0175)</option>
+            <option>Bancamiga (0172)</option>
+            <option>Banco del Tesoro (0163)</option>
+            <option>BNC (0191)</option>
+            <option>Banplus (0174)</option>
+            <option>Sofitasa (0137)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">TELÉFONO</label>
+          <input class="form-input" id="pm-phone" placeholder="0412-1234567">
+        </div>
+        <div class="form-group">
+          <label class="form-label">CÉDULA DEL RECEPTOR</label>
+          <input class="form-input" id="pm-ci" placeholder="V-12345678">
+        </div>
+        <div class="form-group">
+          <label class="form-label">MONTO EN DÓLARES (se convierte a Bs.)</label>
+          <input class="form-input" id="pm-amount" type="number" step="0.01" placeholder="0.00" oninput="calcPM()">
+        </div>
+        <div id="pm-calc" style="background:var(--bg3);border-radius:var(--radius-sm);padding:0.9rem;margin-bottom:1rem;font-size:0.82rem;display:none;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+            <span style="color:var(--muted)">Envías (USD)</span><span id="pm-usd">$0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+            <span style="color:var(--muted)">Comisión (1.5%)</span><span id="pm-fee" style="color:var(--red)">-$0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-weight:600;">
+            <span style="color:var(--gold)">Receptor recibe (Bs.)</span><span id="pm-bs" style="color:var(--gold)">Bs. 0</span>
+          </div>
+        </div>
+        <button class="btn-main" onclick="doPagoMovil()">ENVIAR PAGO MÓVIL</button>
+      </div>
+
+      <div class="card card-sm" style="margin-top:1rem;">
+        <div class="section-title" style="margin-bottom:0.8rem;">Bancos disponibles</div>
+        <div class="bank-grid">
+          <div class="bank-item"><div class="bank-logo" style="background:#c00">BdV</div><div class="bank-name">Banco de Venezuela</div></div>
+          <div class="bank-item"><div class="bank-logo" style="background:#005">BNC</div><div class="bank-name">Banesco</div></div>
+          <div class="bank-item"><div class="bank-logo" style="background:#060">BM</div><div class="bank-name">Mercantil</div></div>
+          <div class="bank-item"><div class="bank-logo" style="background:#004">PRV</div><div class="bank-name">Provincial</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR -->
+    <div id="page-qr" class="page">
+      <div class="page-title">Código QR</div>
+      <p class="page-sub">Comparte tu QR para recibir pagos</p>
+
+      <div class="qr-container">
+        <div class="qr-code">
+          <div class="qr-inner">
+            <div class="qr-center">🇻🇪</div>
+          </div>
+        </div>
+        <div class="qr-name" id="qr-name">-</div>
+        <div class="qr-id" id="qr-id">ID: #000000</div>
+        <div style="margin:1rem 0;font-size:0.78rem;color:var(--muted)">Monto específico (opcional)</div>
+        <input class="qr-amount-input" id="qr-amount" type="number" placeholder="$0.00" oninput="updateQR()">
+        <div id="qr-bs-label" style="font-size:0.8rem;color:var(--gold);margin-bottom:1rem;"></div>
+        <button class="btn-main" onclick="showToast('✅ QR copiado al portapapeles','success')">COMPARTIR QR</button>
+      </div>
+
+      <div class="card card-sm" style="margin-top:1rem;">
+        <div class="section-title" style="margin-bottom:0.8rem;">Pagos recibidos por QR</div>
+        <div class="tx-item">
+          <div class="tx-icon" style="background:rgba(34,197,94,0.12)">⬛</div>
+          <div class="tx-info"><div class="tx-name">Pago QR - María G.</div><div class="tx-date">Hoy 14:32</div></div>
+          <div class="tx-amount"><div class="tx-usd tx-in">+$25.00</div><div class="tx-bs" id="qr-hist-bs">Bs. -</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div id="page-historial" class="page">
+      <div class="page-title">Historial</div>
+      <div class="card"><div id="full-tx"></div></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="page-admin" class="page">
+      <div class="admin-badge">👑 PANEL ADMINISTRADOR</div>
+      <div class="page-title">Dashboard</div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--green)" id="adm-total-usd">$0</div>
+          <div class="stat-lbl">Total en plataforma</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="adm-users">0</div>
+          <div class="stat-lbl">Usuarios activos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--gold)" id="adm-commission">$0</div>
+          <div class="stat-lbl">Comisiones cobradas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="adm-tx">0</div>
+          <div class="stat-lbl">Transacciones</div>
+        </div>
+      </div>
+
+      <div class="card card-sm" style="margin-bottom:1rem;">
+        <div class="section-title" style="margin-bottom:0.3rem;">Tasa BCV</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.8rem;">Actualiza la tasa manualmente</div>
+        <div style="display:flex;gap:0.7rem;">
+          <input class="form-input" id="adm-rate" type="number" step="0.01" placeholder="Ej: 46.50" style="flex:1;">
+          <button class="btn-main" style="width:auto;padding:0 1.2rem;" onclick="updateRate()">ACTUALIZAR</button>
+        </div>
+      </div>
+
+      <div class="card card-sm">
+        <div class="section-header">
+          <div class="section-title">Usuarios</div>
+          <div class="section-link" onclick="openAddFunds()">+ Agregar fondos</div>
+        </div>
+        <div id="admin-user-list"></div>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div id="page-perfil" class="page">
+      <div class="page-title">Mi Perfil</div>
+
+      <div class="card" style="text-align:center;padding:2rem;">
+        <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;color:#fff;margin:0 auto 1rem;" id="prf-avatar">JP</div>
+        <div style="font-size:1.2rem;font-weight:600;" id="prf-name">-</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:0.2rem;" id="prf-ci">-</div>
+        <div style="margin-top:0.8rem;" id="prf-badge"></div>
+      </div>
+
+      <div class="card card-sm">
+        <div style="display:flex;justify-content:space-between;padding:0.6rem 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:0.85rem;color:var(--muted)">Correo</span>
+          <span style="font-size:0.85rem;" id="prf-email">-</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.6rem 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:0.85rem;color:var(--muted)">Teléfono</span>
+          <span style="font-size:0.85rem;" id="prf-phone">-</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.6rem 0;">
+          <span style="font-size:0.85rem;color:var(--muted)">Saldo USD</span>
+          <span style="font-size:0.85rem;color:var(--green);font-weight:600;" id="prf-bal">-</span>
+        </div>
+      </div>
+
+      <button class="btn-outline btn-danger" onclick="doLogout()">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="goPage('home')" id="nav-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      Inicio
+    </button>
+    <button class="nav-item" onclick="goPage('transferir')" id="nav-transferir">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg>
+      Enviar
+    </button>
+    <button class="nav-item qr-btn" onclick="goPage('qr')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/></svg>
+    </button>
+    <button class="nav-item" onclick="goPage('historial')" id="nav-historial">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+      Historial
+    </button>
+    <button class="nav-item" onclick="goPage('perfil')" id="nav-perfil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Perfil
+    </button>
+  </div>
+</div>
+
+<!-- MODAL: Agregar fondos -->
+<div class="modal-overlay" id="modal-funds">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💰 Agregar Fondos a Usuario</div>
+    <div class="form-group">
+      <label class="form-label">USUARIO</label>
+      <select class="form-input" id="funds-user"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">MONTO EN DÓLARES</label>
+      <input class="form-input" id="funds-amount" type="number" step="0.01" placeholder="0.00">
+    </div>
+    <div class="form-group">
+      <label class="form-label">CONCEPTO</label>
+      <input class="form-input" id="funds-concept" placeholder="Recarga manual...">
+    </div>
+    <button class="btn-main" onclick="addFunds()">TRANSFERIR FONDOS</button>
+    <button class="btn-outline" style="margin-top:0.5rem;" onclick="closeModal('modal-funds')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: Confirmar transferencia -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Confirmar operación</div>
+    <div id="confirm-detail" style="background:var(--bg3);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1rem;font-size:0.85rem;line-height:2;"></div>
+    <button class="btn-main" id="confirm-btn">CONFIRMAR</button>
+    <button class="btn-outline" style="margin-top:0.5rem;" onclick="closeModal('modal-confirm')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: Verificación OTP Pago Móvil -->
+<div class="modal-overlay" id="modal-otp">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔐 Verificación de Identidad</div>
+    <div id="otp-info" style="background:var(--bg3);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1.2rem;font-size:0.85rem;line-height:1.8;color:var(--muted);"></div>
+    <div style="background:rgba(255,215,0,0.07);border:1px solid rgba(255,215,0,0.2);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1.2rem;">
+      <div style="font-size:0.75rem;color:var(--gold);font-weight:600;margin-bottom:0.3rem;">📧 CÓDIGO ENVIADO A TU CORREO / SMS</div>
+      <div id="otp-dest" style="font-size:0.82rem;color:var(--muted);"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">INGRESA EL CÓDIGO DE 6 DÍGITOS</label>
+      <input class="form-input" id="otp-input" type="text" maxlength="6" placeholder="000000"
+        style="text-align:center;font-size:1.4rem;letter-spacing:0.4em;font-family:'DM Mono',monospace;"
+        oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+    </div>
+    <div id="otp-timer" style="text-align:center;font-size:0.78rem;color:var(--muted);margin-bottom:1rem;"></div>
+    <button class="btn-main" onclick="verifyOTP()">VERIFICAR Y CONFIRMAR PAGO</button>
+    <button class="btn-outline" style="margin-top:0.5rem;" onclick="closeModal('modal-otp')">Cancelar</button>
+    <div style="text-align:center;margin-top:0.8rem;">
+      <span style="font-size:0.78rem;color:var(--muted);cursor:pointer;" onclick="resendOTP()">¿No recibiste el código? <span style="color:var(--primary)">Reenviar</span></span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== SECURITY: Block direct access =====
+// Ensure app is always hidden until login is completed
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('screen-app').style.display = 'none';
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+});
+
+// ===== STATE =====
+const API_URL = 'http://localhost:3000/api';
+const PLATFORM_FEE = 0.02; // 2% transferencias
+const PM_FEE = 0.015;       // 1.5% pago movil
+
+let state = {
+  bcvRate: 46.20,
+  totalCommission: 0,
+  totalTx: 0,
+  currentUser: null,
+  users: {
+    admin: {
+      name: 'Administrador', ci: 'V-00000000',
+      email: 'admin@bolivarpay.com', phone: '0212-1234567',
+      password: 'Admin2024!',
+      balance: 10000, role: 'admin', initials: 'AD'
+    },
+    juanp: {
+      name: 'Juan Pérez', ci: 'V-12345678',
+      email: 'juan@email.com', phone: '0412-9876543',
+      password: 'Juan2024!',
+      balance: 250.50, role: 'user', initials: 'JP'
+    },
+    mariaG: {
+      name: 'María González', ci: 'V-23456789',
+      email: 'maria@email.com', phone: '0424-1112233',
+      password: 'Maria2024!',
+      balance: 80.00, role: 'user', initials: 'MG'
+    },
+    carlosR: {
+      name: 'Carlos Rodríguez', ci: 'V-34567890',
+      email: 'carlos@email.com', phone: '0416-5556677',
+      password: 'Carlos2024!',
+      balance: 430.75, role: 'user', initials: 'CR'
+    }
+  },
+  transactions: [
+    {id:'tx001',from:'mariaG',to:'juanp',amount:25,type:'transfer',date:'Hoy 14:32',concept:'Pago almuerzo'},
+    {id:'tx002',from:'juanp',to:'carlosR',amount:10,type:'pago_movil',date:'Ayer 09:15',concept:'Servicio'},
+    {id:'tx003',from:'admin',to:'juanp',amount:100,type:'recarga',date:'Hace 2 días',concept:'Recarga inicial'},
+  ]
+};
+
+// ===== AUTH =====
+function authTab(t) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===(t==='login'?0:1)));
+  document.getElementById('form-login').style.display = t==='login'?'block':'none';
+  document.getElementById('form-register').style.display = t==='register'?'block':'none';
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  if(!u||!p){showToast('⚠ Completa todos los campos','error');return;}
+
+  // Find user by email AND verify password
+  const found = Object.entries(state.users).find(([k,v])=>v.email===u);
+  if(!found){showToast('❌ Usuario no encontrado','error');return;}
+  if(found[1].password !== p){showToast('❌ Contraseña incorrecta','error');return;}
+found[0];
+  showToast('✅ Bienvenido, '+found[1].name.split(' ')[0],'success');
+  enterApp();
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const ci = document.getElementById('reg-ci').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  if(!name||!ci||!email||!phone||!pass){showToast('⚠ Completa todos los campos','error');return;}
+  if(pass.length<8){showToast('⚠ Contraseña mínimo 8 caracteres','error');return;}
+
+  const key = name.split(' ')[0].toLowerCase()+Math.floor(Math.random()*100);
+  state.users[key] = {
+    name, ci, email, phone, password: pass, balance:0, role:'user',
+    initials: name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase()
+  };
+  state.currentUser = key;
+  showToast('✅ Cuenta creada exitosamente','success');
+  setTimeout(enterApp, 800);
+}
+
+function enterApp() {
+  const u = state.users[state.currentUser];
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-login').style.display = 'none';
+  const appEl = document.getElementById('screen-app');
+  appEl.style.display = 'flex';
+  appEl.classList.add('active');
+
+  document.getElementById('top-avatar').textContent = u.initials;
+  document.getElementById('top-badge').textContent = u.role==='admin'?'ADMIN':'USUARIO';
+
+  // Show/hide admin nav
+  const existingAdminNav = document.getElementById('nav-admin');
+  if(u.role==='admin') {
+    if(!existingAdminNav) {
+      document.getElementById('nav-historial').insertAdjacentHTML('afterend',
+        `<button class="nav-item" onclick="goPage('admin')" id="nav-admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 4.5 2.5 7-6.5-4.5-6.5 4.5 2.5-7L2 9h7z"/></svg>
+          Admin
+        </button>`
+      );
+    }
+    document.getElementById('nav-admin').style.display = 'flex';
+  } else {
+    if(existingAdminNav) existingAdminNav.style.display = 'none';
+  }
+
+  refreshAll();
+  goPage('home');
+}
+
+function doLogout() {
+  state.currentUser = null;
+  const appEl = document.getElementById('screen-app');
+  appEl.classList.remove('active');
+  appEl.style.display = 'none';
+  const loginEl = document.getElementById('screen-login');
+  loginEl.style.display = 'flex';
+  loginEl.classList.add('active');
+  // Clear fields
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  showToast('👋 Sesión cerrada','success');
+}
+
+// ===== NAVIGATION =====
+function goPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg = document.getElementById('page-'+page);
+  if(pg) pg.classList.add('active');
+  const nav = document.getElementById('nav-'+page);
+  if(nav) nav.classList.add('active');
+  if(page==='home') refreshAll();
+  if(page==='admin') refreshAdmin();
+  window.scrollTo(0,0);
+}
+
+// ===== REFRESH =====
+function refreshAll() {
+  const u = state.users[state.currentUser];
+  if(!u) return;
+
+  const balBs = u.balance * state.bcvRate;
+  document.getElementById('bal-usd').textContent = u.balance.toFixed(2);
+  document.getElementById('bal-bs').textContent = 'Bs. '+fmtBs(balBs);
+  document.getElementById('home-username').textContent = u.name.split(' ')[0];
+  document.getElementById('rate-display').textContent = 'Bs. '+fmtBs(state.bcvRate);
+
+  // Profile
+  document.getElementById('prf-avatar').textContent = u.initials;
+  document.getElementById('prf-name').textContent = u.name;
+  document.getElementById('prf-ci').textContent = u.ci;
+  document.getElementById('prf-email').textContent = u.email;
+  document.getElementById('prf-phone').textContent = u.phone;
+  document.getElementById('prf-bal').textContent = '$'+u.balance.toFixed(2);
+  document.getElementById('prf-badge').innerHTML = `<span class="tag ${u.role==='admin'?'tag-gold':'tag-blue'}">${u.role.toUpperCase()}</span>`;
+
+  // QR
+  document.getElementById('qr-name').textContent = u.name;
+  document.getElementById('qr-id').textContent = 'ID: #'+u.ci.replace('V-','');
+  document.getElementById('qr-hist-bs').textContent = 'Bs. '+fmtBs(25*state.bcvRate);
+
+  renderTx();
+}
+
+function renderTx() {
+  const txs = state.transactions.slice(-5).reverse();
+  const html = txs.map(tx => {
+    const isIn = tx.to===state.currentUser;
+    const isOut = tx.from===state.currentUser;
+    if(!isIn && !isOut) return '';
+    const icon = tx.type==='recarga'?'💰':tx.type==='pago_movil'?'📱':'↗️';
+    const other = isIn ? (state.users[tx.from]?.name||'Externo') : (state.users[tx.to]?.name||'Externo');
+    const sign = isIn?'+':'-';
+    const cls = isIn?'tx-in':'tx-out';
+    return `<div class="tx-item">
+      <div class="tx-icon" style="background:var(--bg3)">${icon}</div>
+      <div class="tx-info">
+        <div class="tx-name">${tx.concept||tx.type} — ${other}</div>
+        <div class="tx-date">${tx.date}</div>
+      </div>
+      <div class="tx-amount">
+        <div class="tx-usd ${cls}">${sign}$${tx.amount.toFixed(2)}</div>
+        <div class="tx-bs">Bs. ${fmtBs(tx.amount*state.bcvRate)}</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('recent-tx').innerHTML = html||'<div style="color:var(--muted);font-size:0.85rem;padding:0.5rem 0">Sin transacciones aún</div>';
+  document.getElementById('full-tx').innerHTML = html||'<div style="color:var(--muted);font-size:0.85rem;padding:0.5rem 0">Sin transacciones aún</div>';
+}
+
+// ===== TRANSFER =====
+function calcTransfer() {
+  const amt = parseFloat(document.getElementById('tr-amount').value)||0;
+  const fee = amt*PLATFORM_FEE;
+  const net = amt-fee;
+  document.getElementById('tr-calc').style.display = amt>0?'block':'none';
+  document.getElementById('tr-calc-usd').textContent = '$'+amt.toFixed(2);
+  document.getElementById('tr-calc-bs').textContent = 'Bs. '+fmtBs(amt*state.bcvRate);
+  document.getElementById('tr-calc-fee').textContent = '-$'+fee.toFixed(2);
+  document.getElementById('tr-calc-net').textContent = '$'+net.toFixed(2);
+}
+
+function doTransfer() {
+  const dest = document.getElementById('tr-dest').value.trim();
+  const amt = parseFloat(document.getElementById('tr-amount').value)||0;
+  const concept = document.getElementById('tr-concept').value||'Transferencia';
+  const u = state.users[state.currentUser];
+
+  if(!dest){showToast('⚠ Ingresa el destinatario','error');return;}
+  if(amt<=0){showToast('⚠ Ingresa un monto válido','error');return;}
+  if(u.balance<amt){showToast('❌ Saldo insuficiente','error');return;}
+
+  // Find dest user
+  const destEntry = Object.entries(state.users).find(([k,v])=>v.ci===dest||'@'+k===dest||v.email===dest);
+
+  document.getElementById('confirm-detail').innerHTML = `
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Destinatario</span><span>${destEntry?destEntry[1].name:dest}</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Monto</span><span>$${amt.toFixed(2)}</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Comisión (2%)</span><span style="color:var(--red)">-$${(amt*PLATFORM_FEE).toFixed(2)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-weight:600"><span>Recibirá</span><span style="color:var(--green)">$${(amt*(1-PLATFORM_FEE)).toFixed(2)}</span></div>
+  `;
+
+  document.getElementById('confirm-btn').onclick = () => {
+    const fee = amt*PLATFORM_FEE;
+    const net = amt-fee;
+    u.balance -= amt;
+    if(destEntry) destEntry[1].balance += net;
+    state.totalCommission += fee;
+    state.totalTx++;
+    state.transactions.push({
+      id:'tx'+Date.now(),from:state.currentUser,
+      to:destEntry?destEntry[0]:'ext',amount:amt,
+      type:'transfer',date:'Ahora',concept
+    });
+    closeModal('modal-confirm');
+    showToast('✅ Transferencia realizada','success');
+    document.getElementById('tr-dest').value='';
+    document.getElementById('tr-amount').value='';
+    document.getElementById('tr-calc').style.display='none';
+    refreshAll();
+    goPage('home');
+  };
+  document.getElementById('modal-confirm').classList.add('open');
+}
+
+// ===== PAGO MÓVIL =====
+let otpState = { code: null, pendingTx: null, timer: null };
+
+function calcPM() {
+  const amt = parseFloat(document.getElementById('pm-amount').value)||0;
+  const fee = amt*PM_FEE;
+  const net = (amt-fee)*state.bcvRate;
+  document.getElementById('pm-calc').style.display = amt>0?'block':'none';
+  document.getElementById('pm-usd').textContent = '$'+amt.toFixed(2);
+  document.getElementById('pm-fee').textContent = '-$'+fee.toFixed(2);
+  document.getElementById('pm-bs').textContent = 'Bs. '+fmtBs(net);
+}
+
+async function doPagoMovil() {
+  const bank = document.getElementById('pm-bank').value;
+  const phone = document.getElementById('pm-phone').value.trim();
+  const ci = document.getElementById('pm-ci').value.trim();
+  const amt = parseFloat(document.getElementById('pm-amount').value)||0;
+  const sender = state.users[state.currentUser];
+
+  if(!bank||!phone||!ci||amt<=0){showToast('⚠ Completa todos los campos','error');return;}
+  if(sender.balance<amt){showToast('❌ Saldo insuficiente','error');return;}
+
+  showToast('🔄 Verificando datos...','success');
+
+  try {
+    const response = await fetch(API_URL+'/payments/pago-movil/iniciar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone, ci, bank, amount: amt,
+        sender_id: 1
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok) {
+      showToast('❌ '+data.error, 'error');
+      return;
+    }
+
+    otpState.pendingTx = { bank, phone, ci, amt, fee: amt*PM_FEE, bsAmount: (amt-amt*PM_FEE)*state.bcvRate, recipientKey: 'ext', recipient: { name: data.recipient_name } };
+    otpState.code = 'BACKEND';
+
+    const maskedEmail = sender.email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
+    document.getElementById('otp-info').innerHTML = `
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem"><span>Receptor verificado</span><span style="color:var(--green);font-weight:600">✓ ${data.recipient_name}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem"><span>Banco</span><span>${bank.split('(')[0].trim()}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem"><span>Monto USD</span><span>$${amt.toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:600"><span style="color:var(--gold)">Receptor recibe</span><span style="color:var(--gold)">Bs. ${fmtBs((amt-amt*PM_FEE)*state.bcvRate)}</span></div>
+    `;
+    document.getElementById('otp-dest').innerHTML = `📧 Código enviado a ${maskedEmail}`;
+    document.getElementById('otp-input').value = '';
+    startOTPTimer(300);
+    document.getElementById('modal-otp').classList.add('open');
+    showToast('📨 Código enviado a tu correo','success');
+
+  } catch(err) {
+    showToast('❌ Error de conexión con el servidor','error');
+  }
+}
+
+function startOTPTimer(seconds) {
+  clearInterval(otpState.timer);
+  let remaining = seconds;
+  const el = document.getElementById('otp-timer');
+  otpState.timer = setInterval(()=>{
+    remaining--;
+    const m = Math.floor(remaining/60);
+    const s = remaining%60;
+    el.textContent = `El código expira en ${m}:${s.toString().padStart(2,'0')}`;
+    if(remaining<=0){
+      clearInterval(otpState.timer);
+      el.textContent = '⚠ Código expirado. Solicita uno nuevo.';
+      el.style.color = 'var(--red)';
+      otpState.code = null;
+    }
+  },1000);
+}
+
+function resendOTP() {
+  if(!otpState.pendingTx){return;}
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  otpState.code = otp;
+  console.log('%c🔐 NUEVO OTP: ' + otp, 'color:orange;font-size:1.2rem;font-weight:bold');
+  showToast('📨 Nuevo código enviado','success');
+  startOTPTimer(300);
+}
+
+async function verifyOTP() {
+  const input = document.getElementById('otp-input').value.trim();
+  if(input.length !== 6){showToast('⚠ El código tiene 6 dígitos','error');return;}
+
+  const tx = otpState.pendingTx;
+  showToast('🔄 Verificando código...','success');
+
+  try {
+    const response = await fetch(API_URL+'/payments/pago-movil/confirmar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        otp: input,
+        phone: tx.phone,
+        ci: tx.ci,
+        bank: tx.bank,
+        amount: tx.amt,
+        sender_id: 1
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok) {
+      showToast('❌ '+data.error,'error');
+      document.getElementById('otp-input').style.borderColor='var(--red)';
+      setTimeout(()=>document.getElementById('otp-input').style.borderColor='',1500);
+      return;
+    }
+
+    // Éxito
+    clearInterval(otpState.timer);
+    const u = state.users[state.currentUser];
+    u.balance -= tx.amt;
+    state.totalTx++;
+    state.transactions.push({
+      id:'tx'+Date.now(), from:state.currentUser,
+      to:'ext', amount:tx.amt,
+      type:'pago_movil', date:'Ahora',
+      concept:'Pago Móvil '+tx.bank
+    });
+
+    otpState = { code:null, pendingTx:null, timer:null };
+    closeModal('modal-otp');
+    showToast('✅ Pago móvil confirmado exitosamente','success');
+    document.getElementById('pm-amount').value='';
+    document.getElementById('pm-bank').value='';
+    document.getElementById('pm-phone').value='';
+    document.getElementById('pm-ci').value='';
+    document.getElementById('pm-calc').style.display='none';
+    refreshAll();
+    goPage('home');
+
+  } catch(err) {
+    showToast('❌ Error de conexión con el servidor','error');
+  }
+}
+
+// ===== QR =====
+function updateQR() {
+  const amt = parseFloat(document.getElementById('qr-amount').value)||0;
+  document.getElementById('qr-bs-label').textContent = amt>0?'Equivale a Bs. '+fmtBs(amt*state.bcvRate):'';
+}
+
+// ===== ADMIN =====
+function refreshAdmin() {
+  const users = Object.values(state.users).filter(u=>u.role==='user');
+  const totalBal = Object.values(state.users).reduce((s,u)=>s+u.balance,0);
+
+  document.getElementById('adm-total-usd').textContent = '$'+totalBal.toFixed(2);
+  document.getElementById('adm-users').textContent = users.length;
+  document.getElementById('adm-commission').textContent = '$'+state.totalCommission.toFixed(2);
+  document.getElementById('adm-tx').textContent = state.transactions.length;
+
+  const listHTML = Object.entries(state.users).filter(([k,v])=>v.role==='user').map(([k,v])=>`
+    <div class="user-list-item">
+      <div class="user-avatar">${v.initials}</div>
+      <div class="user-info">
+        <div class="user-name">${v.name}</div>
+        <div class="user-bal">$${v.balance.toFixed(2)} · Bs. ${fmtBs(v.balance*state.bcvRate)}</div>
+      </div>
+      <button class="btn-add-funds" onclick="openAddFundsFor('${k}')">+ Fondos</button>
+    </div>
+  `).join('');
+  document.getElementById('admin-user-list').innerHTML = listHTML;
+
+  // Populate select
+  const sel = document.getElementById('funds-user');
+  sel.innerHTML = Object.entries(state.users).filter(([k,v])=>v.role==='user')
+    .map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+}
+
+function updateRate() {
+  const r = parseFloat(document.getElementById('adm-rate').value);
+  if(!r||r<=0){showToast('⚠ Tasa inválida','error');return;}
+  state.bcvRate = r;
+  showToast('✅ Tasa BCV actualizada: Bs. '+fmtBs(r),'success');
+  refreshAll();
+  refreshAdmin();
+}
+
+function openAddFunds() {
+  refreshAdmin();
+  document.getElementById('modal-funds').classList.add('open');
+}
+function openAddFundsFor(key) {
+  document.getElementById('funds-user').value = key;
+  document.getElementById('modal-funds').classList.add('open');
+}
+
+function addFunds() {
+  const key = document.getElementById('funds-user').value;
+  const amt = parseFloat(document.getElementById('funds-amount').value)||0;
+  const concept = document.getElementById('funds-concept').value||'Recarga admin';
+  if(amt<=0){showToast('⚠ Monto inválido','error');return;}
+
+  state.users[key].balance += amt;
+  state.totalTx++;
+  state.transactions.push({
+    id:'tx'+Date.now(),from:'admin',to:key,
+    amount:amt,type:'recarga',date:'Ahora',concept
+  });
+
+  closeModal('modal-funds');
+  showToast('✅ Fondos añadidos a '+state.users[key].name,'success');
+  refreshAdmin();
+  document.getElementById('funds-amount').value='';
+}
+
+// ===== UTILS =====
+function fmtBs(n) {
+  return n.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show '+(type||'');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generar QR de Cobro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { min-height: 100vh; background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%); color: #e0e0e0; font-family: 'Rajdhani', sans-serif; }
+        .container { max-width: 560px; margin: 40px auto; padding: 36px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+        h1 { font-family: 'Orbitron', monospace; font-size: 2rem; text-align: center; margin-bottom: 24px; background: linear-gradient(45deg, #00d4ff, #ff0080, #00ff80); -webkit-background-clip: text; color: transparent; }
+        p { margin-bottom: 20px; color: #b8c0ff; }
+        form { display: grid; gap: 18px; }
+        label { display: block; font-size: .9rem; margin-bottom: 6px; color: #c0c9ff; }
+        input, select { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.08); color: #eef2ff; }
+        button { padding: 14px 18px; border: none; border-radius: 14px; background: linear-gradient(135deg,#00d4ff,#0099cc); color: #fff; font-weight: 700; cursor: pointer; }
+        button:hover { opacity: .95; }
+        .message { margin-top: 18px; padding: 16px; border-radius: 14px; background: rgba(0,255,128,.08); border: 1px solid rgba(0,255,128,.25); color: #c8ffe0; }
+        .qr-box { text-align: center; margin-top: 24px; }
+        .qr-box img { max-width: 300px; width: 100%; height: auto; border-radius: 18px; background: #fff; padding: 12px; }
+        .links { margin-top: 26px; text-align: center; }
+        .links a { color: #00d4ff; text-decoration: none; margin: 0 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Generar QR de Cobro</h1>
+        <p>Utiliza estos datos para que te paguen a tu usuario. Si ya guardaste tus datos de pago, se mostrarán abajo.</p>
+        <form method="post" action="/qr_generar">
+            <div>
+                <label for="monto_ves">Monto a cobrar (VES)</label>
+                <input type="number" id="monto_ves" name="monto_ves" step="0.01" required placeholder="Ej: 1500.00">
+            </div>
+            <div>
+                <label for="referencia">Referencia (opcional)</label>
+                <input type="text" id="referencia" name="referencia" placeholder="Ej: QR-2026-0001">
+            </div>
+            <div>
+                <label for="cedula">Cédula/RIF</label>
+                <input type="text" id="cedula" name="cedula" value="{{ datos.cedula if datos }}" required placeholder="Ej: V12345678">
+            </div>
+            <div>
+                <label for="telefono">Teléfono destino</label>
+                <input type="text" id="telefono" name="telefono" value="{{ datos.telefono_pago if datos }}" required placeholder="Ej: 04121234567">
+            </div>
+            <div>
+                <label for="banco">Banco destino</label>
+                <select id="banco" name="banco" required>
+                    <option value="">Seleccione un banco</option>
+                    {% for code, name in bancos.items() %}
+                    <option value="{{ code }}" {% if datos and datos.banco_codigo == code %}selected{% endif %}>{{ code }} - {{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit">Generar QR</button>
+        </form>
+
+        {% if qr_src %}
+        <div class="qr-box">
+            <p class="message">QR generado correctamente. Comparte este código para que te paguen.</p>
+            <img src="{{ qr_src }}" alt="QR de pago" />
+            <p style="margin-top: 12px; word-break: break-word; color:#c0c9ff;">URL QR: <a href="{{ qr_src }}" style="color:#8be9fd;" download="venepay_qr.png">Descargar QR</a></p>
+        </div>
+        {% endif %}
+
+        <div class="links">
+            <a href="/">Volver al Inicio</a>
+            <a href="/usuario/datos_pago">Mis Datos de Pago</a>
+            <a href="/scan_qr">Escanear QR para Pagar</a>
+        </div>
+    </div>
+</body>
+</html>

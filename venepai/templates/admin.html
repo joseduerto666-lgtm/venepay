@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BolívarPay — Panel Administrativo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #CF102D;
+  --primary-dark: #a50d24;
+  --gold: #FFD700;
+  --bg: #0f0f0f;
+  --bg2: #181818;
+  --bg3: #222;
+  --bg4: #2a2a2a;
+  --border: rgba(255,255,255,0.07);
+  --text: #f0f0f0;
+  --muted: #888;
+  --green: #22c55e;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --sidebar: 240px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+
+/* LOGIN */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0a0a0a,#1a0508,#0a0a0a);
+}
+.login-box{width:100%;max-width:380px;padding:2rem;}
+.login-logo{text-align:center;margin-bottom:2rem;}
+.login-logo .mark{
+  width:64px;height:64px;border-radius:16px;margin:0 auto 1rem;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;
+  box-shadow:0 8px 32px rgba(207,16,45,0.4);
+}
+.login-logo h1{font-size:1.5rem;font-weight:700;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.login-logo p{font-size:0.78rem;color:var(--muted);margin-top:0.2rem;}
+.login-badge{display:inline-block;background:rgba(207,16,45,0.15);border:1px solid rgba(207,16,45,0.3);color:var(--primary);font-size:0.7rem;font-weight:700;padding:0.2rem 0.7rem;border-radius:20px;margin-top:0.5rem;letter-spacing:0.08em;}
+.form-group{margin-bottom:1rem;}
+.form-label{font-size:0.75rem;color:var(--muted);font-weight:500;margin-bottom:0.4rem;display:block;letter-spacing:0.03em;}
+.form-input{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:0.8rem 1rem;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.92rem;outline:none;transition:border-color 0.2s;}
+.form-input:focus{border-color:var(--primary);}
+.form-input::placeholder{color:var(--muted);}
+.btn-main{width:100%;padding:0.85rem;border:none;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 16px rgba(207,16,45,0.35);}
+.btn-main:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(207,16,45,0.45);}
+.error-msg{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--red);padding:0.7rem 1rem;border-radius:var(--radius-sm);font-size:0.82rem;margin-bottom:1rem;display:none;}
+
+/* APP */
+#app-screen{display:none;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar);
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;z-index:100;
+}
+.sidebar-logo{padding:1.5rem 1.2rem;border-bottom:1px solid var(--border);}
+.sidebar-logo h2{font-size:1rem;font-weight:700;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sidebar-logo p{font-size:0.68rem;color:var(--primary);font-weight:600;margin-top:0.2rem;letter-spacing:0.05em;}
+.sidebar-nav{flex:1;padding:1rem 0;}
+.nav-item{
+  display:flex;align-items:center;gap:0.8rem;padding:0.75rem 1.2rem;
+  color:var(--muted);font-size:0.85rem;font-weight:500;cursor:pointer;
+  transition:all 0.2s;border-left:3px solid transparent;
+}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.04);}
+.nav-item.active{color:var(--text);background:rgba(207,16,45,0.08);border-left-color:var(--primary);}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;}
+.sidebar-footer{padding:1rem 1.2rem;border-top:1px solid var(--border);}
+.admin-info{display:flex;align-items:center;gap:0.7rem;}
+.admin-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--gold));display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:#fff;flex-shrink:0;}
+.admin-name{font-size:0.8rem;font-weight:500;}
+.admin-role{font-size:0.68rem;color:var(--primary);}
+.btn-logout{margin-top:0.8rem;width:100%;padding:0.6rem;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;}
+.btn-logout:hover{border-color:var(--red);color:var(--red);}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);padding:2rem;min-height:100vh;}
+.page{display:none;}
+.page.active{display:block;}
+.page-title{font-size:1.4rem;font-weight:700;margin-bottom:0.3rem;}
+.page-sub{font-size:0.82rem;color:var(--muted);margin-bottom:1.5rem;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:0.8rem;}
+.stat-val{font-size:1.6rem;font-weight:700;font-family:'DM Mono',monospace;}
+.stat-lbl{font-size:0.72rem;color:var(--muted);margin-top:0.2rem;}
+.stat-change{font-size:0.72rem;margin-top:0.4rem;}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;margin-bottom:1rem;}
+.card-title{font-size:0.9rem;font-weight:600;margin-bottom:1rem;}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+
+/* TABLE */
+.table{width:100%;border-collapse:collapse;}
+.table th{font-size:0.72rem;color:var(--muted);font-weight:600;text-align:left;padding:0.6rem 0.8rem;border-bottom:1px solid var(--border);letter-spacing:0.04em;}
+.table td{font-size:0.83rem;padding:0.8rem;border-bottom:1px solid var(--border);}
+.table tr:last-child td{border-bottom:none;}
+.table tr:hover td{background:rgba(255,255,255,0.02);}
+
+/* BADGES */
+.badge{display:inline-block;font-size:0.68rem;font-weight:600;padding:0.2rem 0.6rem;border-radius:6px;}
+.badge-green{background:rgba(34,197,94,0.12);color:var(--green);}
+.badge-red{background:rgba(239,68,68,0.12);color:var(--red);}
+.badge-blue{background:rgba(59,130,246,0.12);color:var(--blue);}
+.badge-gold{background:rgba(255,215,0,0.1);color:var(--gold);}
+.badge-gray{background:rgba(255,255,255,0.07);color:var(--muted);}
+
+/* BUTTONS */
+.btn-sm{padding:0.35rem 0.8rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-success{background:rgba(34,197,94,0.15);color:var(--green);border:1px solid rgba(34,197,94,0.3);}
+.btn-success:hover{background:rgba(34,197,94,0.25);}
+.btn-danger{background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.25);}
+.btn-danger:hover{background:rgba(239,68,68,0.2);}
+.btn-outline{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-outline:hover{border-color:var(--text);color:var(--text);}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.form-full{margin-bottom:1rem;}
+select.form-input{cursor:pointer;}
+
+/* MODAL */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px;width:100%;max-width:480px;padding:1.8rem;animation:fadein 0.2s ease;}
+@keyframes fadein{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+.modal-title{font-size:1.1rem;font-weight:600;margin-bottom:1.2rem;}
+.modal-actions{display:flex;gap:0.7rem;margin-top:1.2rem;}
+.modal-actions button{flex:1;padding:0.75rem;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;}
+.modal-cancel{background:var(--bg3);color:var(--muted);}
+.modal-cancel:hover{color:var(--text);}
+.modal-confirm{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;}
+
+/* TOAST */
+.toast{position:fixed;top:1.5rem;right:1.5rem;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:0.8rem 1.2rem;font-size:0.85rem;font-weight:500;z-index:300;transform:translateX(120%);transition:transform 0.3s ease;display:flex;align-items:center;gap:0.5rem;}
+.toast.show{transform:translateX(0);}
+.toast.success{border-color:rgba(34,197,94,0.4);}
+.toast.error{border-color:rgba(239,68,68,0.4);}
+
+/* RATE CARD */
+.rate-card{background:linear-gradient(135deg,#1a0508,#2d0a10);border:1px solid rgba(207,16,45,0.2);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem;}
+.rate-val{font-size:2.5rem;font-weight:700;font-family:'DM Mono',monospace;color:var(--gold);}
+
+/* AVATAR */
+.user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--gold));display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:#fff;}
+
+/* SEARCH */
+.search-input{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:0.6rem 1rem;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;width:220px;}
+.search-input:focus{border-color:var(--primary);}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="mark">🇻🇪</div>
+      <h1>BolívarPay</h1>
+      <p>Panel Administrativo</p>
+      <div class="login-badge">ACCESO RESTRINGIDO</div>
+    </div>
+    <div class="error-msg" id="error-msg"></div>
+    <div class="form-group">
+      <label class="form-label">CORREO ADMINISTRATIVO</label>
+      <input class="form-input" id="adm-email" type="email" placeholder="admin@bolivarpay.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">CONTRASEÑA</label>
+      <input class="form-input" id="adm-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()">
+    </div>
+    <button class="btn-main" onclick="doAdminLogin()">ACCEDER AL PANEL</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h2>🇻🇪 BolívarPay</h2>
+      <p>PANEL ADMINISTRATIVO</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="goPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="goPage('usuarios')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Usuarios
+      </div>
+      <div class="nav-item" onclick="goPage('fondos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Fondos
+      </div>
+      <div class="nav-item" onclick="goPage('transacciones')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        Transacciones
+      </div>
+      <div class="nav-item" onclick="goPage('tasa')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Tasa BCV
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        <div class="admin-avatar">AD</div>
+        <div>
+          <div class="admin-name">Administrador</div>
+          <div class="admin-role">Super Admin</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Resumen general de BolívarPay</div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(34,197,94,0.12)">💰</div>
+          <div class="stat-val" style="color:var(--green)" id="dash-total">$0</div>
+          <div class="stat-lbl">Total en Plataforma</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(59,130,246,0.12)">👥</div>
+          <div class="stat-val" style="color:var(--blue)" id="dash-users">0</div>
+          <div class="stat-lbl">Usuarios Registrados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(255,215,0,0.1)">📊</div>
+          <div class="stat-val" style="color:var(--gold)" id="dash-commission">$0</div>
+          <div class="stat-lbl">Comisiones Cobradas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(207,16,45,0.12)">🔄</div>
+          <div class="stat-val" style="color:var(--primary)" id="dash-tx">0</div>
+          <div class="stat-lbl">Transacciones Totales</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="card">
+          <div class="card-title">Tasa BCV Actual</div>
+          <div class="rate-val" id="dash-rate">Bs. 0,00</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:0.4rem;">Por cada $1 USD</div>
+          <button class="btn-sm btn-primary" style="margin-top:1rem;" onclick="goPage('tasa')">Actualizar Tasa</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Acciones Rápidas</div>
+          <div style="display:flex;flex-direction:column;gap:0.7rem;">
+            <button class="btn-sm btn-success" style="padding:0.6rem;" onclick="goPage('fondos')">💰 Agregar Fondos a Usuario</button>
+            <button class="btn-sm btn-primary" style="padding:0.6rem;" onclick="goPage('usuarios')">👤 Ver Todos los Usuarios</button>
+            <button class="btn-sm btn-outline" style="padding:0.6rem;" onclick="goPage('transacciones')">📋 Ver Transacciones</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" style="margin-bottom:0">Últimas Transacciones</div>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th><th>TIPO</th><th>DE</th><th>PARA</th><th>MONTO</th><th>ESTADO</th><th>FECHA</th>
+            </tr>
+          </thead>
+          <tbody id="dash-tx-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div id="page-usuarios" class="page">
+      <div class="page-title">Usuarios</div>
+      <div class="page-sub">Gestión de cuentas registradas</div>
+
+      <div class="card">
+        <div class="card-header">
+          <input class="search-input" id="user-search" placeholder="🔍 Buscar usuario..." oninput="filterUsers()">
+          <button class="btn-sm btn-primary" onclick="openNewUser()">+ Nuevo Usuario</button>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>USUARIO</th><th>CÉDULA</th><th>TELÉFONO</th><th>SALDO USD</th><th>SALDO BS.</th><th>ROL</th><th>ESTADO</th><th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody id="users-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FONDOS -->
+    <div id="page-fondos" class="page">
+      <div class="page-title">Gestión de Fondos</div>
+      <div class="page-sub">Agregar o retirar fondos de cuentas de usuarios</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="card">
+          <div class="card-title">💰 Agregar Fondos</div>
+          <div class="form-full">
+            <label class="form-label">USUARIO</label>
+            <select class="form-input" id="fund-user-add"></select>
+          </div>
+          <div class="form-full">
+            <label class="form-label">MONTO EN DÓLARES</label>
+            <input class="form-input" id="fund-amount-add" type="number" step="0.01" placeholder="0.00" oninput="calcFundBs('add')">
+          </div>
+          <div id="fund-bs-add" style="font-size:0.82rem;color:var(--gold);margin-bottom:1rem;"></div>
+          <div class="form-full">
+            <label class="form-label">CONCEPTO</label>
+            <input class="form-input" id="fund-concept-add" placeholder="Recarga manual...">
+          </div>
+          <button class="btn-main" onclick="doAddFunds()">AGREGAR FONDOS</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">➖ Retirar Fondos</div>
+          <div class="form-full">
+            <label class="form-label">USUARIO</label>
+            <select class="form-input" id="fund-user-remove"></select>
+          </div>
+          <div class="form-full">
+            <label class="form-label">MONTO EN DÓLARES</label>
+            <input class="form-input" id="fund-amount-remove" type="number" step="0.01" placeholder="0.00" oninput="calcFundBs('remove')">
+          </div>
+          <div id="fund-bs-remove" style="font-size:0.82rem;color:var(--red);margin-bottom:1rem;"></div>
+          <div class="form-full">
+            <label class="form-label">MOTIVO</label>
+            <input class="form-input" id="fund-concept-remove" placeholder="Ajuste de cuenta...">
+          </div>
+          <button class="btn-main" style="background:linear-gradient(135deg,#ef4444,#b91c1c);" onclick="doRemoveFunds()">RETIRAR FONDOS</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Historial de Movimientos Administrativos</div>
+        <table class="table">
+          <thead>
+            <tr><th>USUARIO</th><th>TIPO</th><th>MONTO</th><th>CONCEPTO</th><th>FECHA</th></tr>
+          </thead>
+          <tbody id="fund-history"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TRANSACCIONES -->
+    <div id="page-transacciones" class="page">
+      <div class="page-title">Transacciones</div>
+      <div class="page-sub">Historial completo de operaciones</div>
+      <div class="card">
+        <div class="card-header">
+          <input class="search-input" id="tx-search" placeholder="🔍 Buscar transacción...">
+          <div style="display:flex;gap:0.5rem;">
+            <select class="form-input" style="width:auto;padding:0.5rem 0.8rem;font-size:0.82rem;" id="tx-filter">
+              <option value="">Todos</option>
+              <option value="transfer">Transferencias</option>
+              <option value="pago_movil">Pagos Móviles</option>
+              <option value="recarga">Recargas</option>
+            </select>
+          </div>
+        </div>
+        <table class="table">
+          <thead>
+            <tr><th>ID</th><th>TIPO</th><th>DE</th><th>PARA</th><th>MONTO USD</th><th>COMISIÓN</th><th>CONCEPTO</th><th>FECHA</th></tr>
+          </thead>
+          <tbody id="tx-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TASA BCV -->
+    <div id="page-tasa" class="page">
+      <div class="page-title">Tasa BCV</div>
+      <div class="page-sub">Gestión de la tasa de cambio oficial</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="rate-card">
+          <div style="font-size:0.78rem;color:rgba(255,255,255,0.4);margin-bottom:0.5rem;letter-spacing:0.05em;">TASA ACTUAL BCV</div>
+          <div class="rate-val" id="rate-current">Bs. 0,00</div>
+          <div style="font-size:0.82rem;color:rgba(255,255,255,0.4);margin-top:0.4rem;">Por cada $1 USD</div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:1rem;" id="rate-updated">Última actualización: —</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Actualizar Tasa BCV</div>
+          <div class="form-full">
+            <label class="form-label">NUEVA TASA (Bs. por $1 USD)</label>
+            <input class="form-input" id="new-rate" type="number" step="0.01" placeholder="Ej: 46.50" style="font-size:1.2rem;font-family:'DM Mono',monospace;">
+          </div>
+          <div id="rate-preview" style="background:var(--bg3);border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:1rem;font-size:0.82rem;display:none;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">$1 USD =</span><span id="rate-preview-val" style="color:var(--gold);font-weight:600;font-family:'DM Mono',monospace;"></span></div>
+            <div style="display:flex;justify-content:space-between;margin-top:0.4rem;"><span style="color:var(--muted)">$100 USD =</span><span id="rate-preview-100" style="color:var(--gold);font-family:'DM Mono',monospace;"></span></div>
+          </div>
+          <button class="btn-main" onclick="updateRate()">ACTUALIZAR TASA</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Historial de Tasas</div>
+        <table class="table">
+          <thead><tr><th>TASA (Bs./$)</th><th>ACTUALIZADO POR</th><th>FECHA</th></tr></thead>
+          <tbody id="rate-history"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: Nuevo Usuario -->
+<div class="modal-overlay" id="modal-new-user">
+  <div class="modal">
+    <div class="modal-title">👤 Crear Nuevo Usuario</div>
+    <div class="form-row">
+      <div><label class="form-label">NOMBRE COMPLETO</label><input class="form-input" id="nu-name" placeholder="Juan Pérez"></div>
+      <div><label class="form-label">CÉDULA</label><input class="form-input" id="nu-ci" placeholder="V-12345678"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">CORREO</label><input class="form-input" id="nu-email" type="email" placeholder="correo@gmail.com"></div>
+      <div><label class="form-label">TELÉFONO</label><input class="form-input" id="nu-phone" placeholder="0412-1234567"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">CONTRASEÑA</label><input class="form-input" id="nu-pass" type="password" placeholder="Mínimo 8 caracteres"></div>
+      <div><label class="form-label">SALDO INICIAL (USD)</label><input class="form-input" id="nu-balance" type="number" step="0.01" placeholder="0.00"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal('modal-new-user')">Cancelar</button>
+      <button class="modal-confirm" onclick="createUser()">CREAR USUARIO</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirmar acción -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal">
+    <div class="modal-title" id="confirm-title">Confirmar</div>
+    <div id="confirm-body" style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;line-height:1.8;background:var(--bg3);padding:1rem;border-radius:var(--radius-sm);"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal('modal-confirm')">Cancelar</button>
+      <button class="modal-confirm" id="confirm-ok">CONFIRMAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'http://localhost:3000/api';
+
+// ===== STATE =====
+let adminState = {
+  bcvRate: 46.20,
+  users: {
+    admin: { name:'Administrador', ci:'V-00000000', email:'admin@bolivarpay.com', phone:'0212-1234567', password:'Admin2024!', balance:10000, role:'admin', initials:'AD', active:true },
+    juanp: { name:'Juan Pérez', ci:'V-12345678', email:'juan@email.com', phone:'0412-9876543', password:'Juan2024!', balance:250.50, role:'user', initials:'JP', active:true },
+    mariaG: { name:'María González', ci:'V-23456789', email:'maria@email.com', phone:'0424-1112233', password:'Maria2024!', balance:80.00, role:'user', initials:'MG', active:true },
+    carlosR: { name:'Carlos Rodríguez', ci:'V-34567890', email:'carlos@email.com', phone:'0416-5556677', password:'Carlos2024!', balance:430.75, role:'user', initials:'CR', active:true }
+  },
+  transactions: [
+    {id:'TX001', from:'mariaG', to:'juanp', amount:25, fee:0.375, type:'transfer', concept:'Pago almuerzo', date:'2026-03-04 14:32', status:'completed'},
+    {id:'TX002', from:'juanp', to:'carlosR', amount:10, fee:0.15, type:'pago_movil', concept:'Servicio', date:'2026-03-03 09:15', status:'completed'},
+    {id:'TX003', from:'admin', to:'juanp', amount:100, fee:0, type:'recarga', concept:'Recarga inicial', date:'2026-03-01 10:00', status:'completed'},
+  ],
+  fundHistory: [],
+  rateHistory: [
+    { rate: 46.20, admin: 'Administrador', date: '2026-03-04 08:00' }
+  ],
+  currentAdmin: null
+};
+
+// ===== AUTH =====
+function doAdminLogin() {
+  const email = document.getElementById('adm-email').value.trim();
+  const pass = document.getElementById('adm-pass').value;
+  const err = document.getElementById('error-msg');
+
+  if(!email||!pass){ showError('Completa todos los campos'); return; }
+
+  const found = Object.entries(adminState.users).find(([k,v]) => v.email===email && v.role==='admin');
+  if(!found){ showError('Correo no encontrado o sin permisos de administrador'); return; }
+  if(found[1].password !== pass){ showError('Contraseña incorrecta'); return; }
+
+  adminState.currentAdmin = found[0];
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  refreshAll();
+  showToast('✅ Bienvenido, '+found[1].name,'success');
+}
+
+function doLogout() {
+  adminState.currentAdmin = null;
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('adm-pass').value = '';
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = '⚠ '+msg;
+  el.style.display = 'block';
+  setTimeout(()=>el.style.display='none', 4000);
+}
+
+// ===== NAVIGATION =====
+function goPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes(page)) n.classList.add('active');
+  });
+  if(page==='usuarios') renderUsers();
+  if(page==='transacciones') renderTransactions();
+  if(page==='fondos') renderFunds();
+  if(page==='tasa') renderRatePage();
+}
+
+// ===== REFRESH =====
+function refreshAll() {
+  const users = Object.values(adminState.users);
+  const nonAdmin = users.filter(u=>u.role==='user');
+  const totalBal = users.reduce((s,u)=>s+u.balance,0);
+  const totalCommission = adminState.transactions.reduce((s,t)=>s+(t.fee||0),0);
+
+  document.getElementById('dash-total').textContent = '$'+totalBal.toFixed(2);
+  document.getElementById('dash-users').textContent = nonAdmin.length;
+  document.getElementById('dash-commission').textContent = '$'+totalCommission.toFixed(2);
+  document.getElementById('dash-tx').textContent = adminState.transactions.length;
+  document.getElementById('dash-rate').textContent = 'Bs. '+fmtBs(adminState.bcvRate);
+  document.getElementById('rate-current').textContent = 'Bs. '+fmtBs(adminState.bcvRate);
+
+  renderDashTx();
+  populateSelects();
+}
+
+function renderDashTx() {
+  const rows = adminState.transactions.slice(-5).reverse().map(tx => `
+    <tr>
+      <td><span style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted)">${tx.id}</span></td>
+      <td>${typeBadge(tx.type)}</td>
+      <td>${adminState.users[tx.from]?.name||tx.from}</td>
+      <td>${adminState.users[tx.to]?.name||tx.to}</td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600">$${parseFloat(tx.amount).toFixed(2)}</td>
+      <td><span class="badge badge-green">✓ Completado</span></td>
+      <td style="color:var(--muted);font-size:0.78rem">${tx.date}</td>
+    </tr>
+  `).join('');
+  document.getElementById('dash-tx-table').innerHTML = rows || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Sin transacciones</td></tr>';
+}
+
+function renderUsers() {
+  const search = document.getElementById('user-search')?.value.toLowerCase()||'';
+  const rows = Object.entries(adminState.users)
+    .filter(([k,v])=>v.role==='user')
+    .filter(([k,v])=>!search||v.name.toLowerCase().includes(search)||v.ci.toLowerCase().includes(search)||v.email.toLowerCase().includes(search))
+    .map(([k,v])=>`
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:0.6rem">
+            <div class="user-avatar">${v.initials}</div>
+            <div>
+              <div style="font-weight:500">${v.name}</div>
+              <div style="font-size:0.72rem;color:var(--muted)">${v.email}</div>
+            </div>
+          </div>
+        </td>
+        <td style="font-family:'DM Mono',monospace;font-size:0.8rem">${v.ci}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:0.8rem">${v.phone}</td>
+        <td style="font-family:'DM Mono',monospace;font-weight:600;color:var(--green)">$${v.balance.toFixed(2)}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--gold)">Bs. ${fmtBs(v.balance*adminState.bcvRate)}</td>
+        <td>${v.role==='admin'?'<span class="badge badge-gold">ADMIN</span>':'<span class="badge badge-blue">USUARIO</span>'}</td>
+        <td>${v.active?'<span class="badge badge-green">Activo</span>':'<span class="badge badge-red">Inactivo</span>'}</td>
+        <td>
+          <div style="display:flex;gap:0.4rem">
+            <button class="btn-sm btn-success" onclick="quickAddFunds('${k}')">+ Fondos</button>
+            <button class="btn-sm btn-danger" onclick="toggleUser('${k}')">${v.active?'Bloquear':'Activar'}</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  document.getElementById('users-table').innerHTML = rows || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">Sin usuarios</td></tr>';
+}
+
+function filterUsers() { renderUsers(); }
+
+function renderTransactions() {
+  const rows = adminState.transactions.slice().reverse().map(tx=>`
+    <tr>
+      <td style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted)">${tx.id}</td>
+      <td>${typeBadge(tx.type)}</td>
+      <td>${adminState.users[tx.from]?.name||tx.from}</td>
+      <td>${adminState.users[tx.to]?.name||tx.to}</td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600">$${parseFloat(tx.amount).toFixed(2)}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--gold)">$${(tx.fee||0).toFixed(3)}</td>
+      <td style="font-size:0.8rem;color:var(--muted)">${tx.concept||'-'}</td>
+      <td style="font-size:0.78rem;color:var(--muted)">${tx.date}</td>
+    </tr>
+  `).join('');
+  document.getElementById('tx-table').innerHTML = rows || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">Sin transacciones</td></tr>';
+}
+
+function renderFunds() {
+  const rows = adminState.fundHistory.slice().reverse().map(f=>`
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:0.6rem">
+          <div class="user-avatar">${adminState.users[f.user]?.initials||'?'}</div>
+          <span>${adminState.users[f.user]?.name||f.user}</span>
+        </div>
+      </td>
+      <td>${f.type==='add'?'<span class="badge badge-green">+ Recarga</span>':'<span class="badge badge-red">- Retiro</span>'}</td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600;${f.type==='add'?'color:var(--green)':'color:var(--red)'}">${f.type==='add'?'+':'-'}$${f.amount.toFixed(2)}</td>
+      <td style="font-size:0.8rem;color:var(--muted)">${f.concept}</td>
+      <td style="font-size:0.78rem;color:var(--muted)">${f.date}</td>
+    </tr>
+  `).join('');
+  document.getElementById('fund-history').innerHTML = rows || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Sin movimientos</td></tr>';
+}
+
+function renderRatePage() {
+  document.getElementById('rate-current').textContent = 'Bs. '+fmtBs(adminState.bcvRate);
+  const rows = adminState.rateHistory.slice().reverse().map(r=>`
+    <tr>
+      <td style="font-family:'DM Mono',monospace;font-weight:600;color:var(--gold)">Bs. ${fmtBs(r.rate)}</td>
+      <td>${r.admin}</td>
+      <td style="color:var(--muted);font-size:0.82rem">${r.date}</td>
+    </tr>
+  `).join('');
+  document.getElementById('rate-history').innerHTML = rows;
+
+  document.getElementById('new-rate').addEventListener('input', function(){
+    const v = parseFloat(this.value)||0;
+    const prev = document.getElementById('rate-preview');
+    if(v>0){
+      prev.style.display='block';
+      document.getElementById('rate-preview-val').textContent = 'Bs. '+fmtBs(v);
+      document.getElementById('rate-preview-100').textContent = 'Bs. '+fmtBs(v*100);
+    } else prev.style.display='none';
+  });
+}
+
+function populateSelects() {
+  const users = Object.entries(adminState.users).filter(([k,v])=>v.role==='user');
+  const opts = users.map(([k,v])=>`<option value="${k}">${v.name} — $${v.balance.toFixed(2)}</option>`).join('');
+  ['fund-user-add','fund-user-remove'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = opts;
+  });
+}
+
+// ===== FUNDS =====
+function calcFundBs(type) {
+  const amt = parseFloat(document.getElementById(`fund-amount-${type}`).value)||0;
+  const el = document.getElementById(`fund-bs-${type}`);
+  el.textContent = amt>0 ? `Equivale a Bs. ${fmtBs(amt*adminState.bcvRate)}` : '';
+}
+
+function doAddFunds() {
+  const key = document.getElementById('fund-user-add').value;
+  const amt = parseFloat(document.getElementById('fund-amount-add').value)||0;
+  const concept = document.getElementById('fund-concept-add').value||'Recarga administrativa';
+  if(amt<=0){showToast('⚠ Ingresa un monto válido','error');return;}
+
+  document.getElementById('confirm-title').textContent = '💰 Confirmar Recarga';
+  document.getElementById('confirm-body').innerHTML = `
+    Usuario: <b>${adminState.users[key].name}</b><br>
+    Monto: <b style="color:var(--green)">+$${amt.toFixed(2)}</b><br>
+    Equivale: <b style="color:var(--gold)">Bs. ${fmtBs(amt*adminState.bcvRate)}</b><br>
+    Concepto: ${concept}
+  `;
+  document.getElementById('confirm-ok').onclick = () => {
+    adminState.users[key].balance += amt;
+    adminState.fundHistory.push({ user:key, type:'add', amount:amt, concept, date:now() });
+    adminState.transactions.push({ id:'TX'+Date.now(), from:'admin', to:key, amount:amt, fee:0, type:'recarga', concept, date:now(), status:'completed' });
+    closeModal('modal-confirm');
+    showToast('✅ Fondos añadidos a '+adminState.users[key].name,'success');
+    document.getElementById('fund-amount-add').value='';
+    document.getElementById('fund-bs-add').textContent='';
+    refreshAll();
+    renderFunds();
+  };
+  document.getElementById('modal-confirm').classList.add('open');
+}
+
+function doRemoveFunds() {
+  const key = document.getElementById('fund-user-remove').value;
+  const amt = parseFloat(document.getElementById('fund-amount-remove').value)||0;
+  const concept = document.getElementById('fund-concept-remove').value||'Retiro administrativo';
+  if(amt<=0){showToast('⚠ Ingresa un monto válido','error');return;}
+  if(adminState.users[key].balance < amt){showToast('❌ Saldo insuficiente','error');return;}
+
+  document.getElementById('confirm-title').textContent = '➖ Confirmar Retiro';
+  document.getElementById('confirm-body').innerHTML = `
+    Usuario: <b>${adminState.users[key].name}</b><br>
+    Monto: <b style="color:var(--red)">-$${amt.toFixed(2)}</b><br>
+    Saldo resultante: <b>$${(adminState.users[key].balance-amt).toFixed(2)}</b><br>
+    Motivo: ${concept}
+  `;
+  document.getElementById('confirm-ok').onclick = () => {
+    adminState.users[key].balance -= amt;
+    adminState.fundHistory.push({ user:key, type:'remove', amount:amt, concept, date:now() });
+    closeModal('modal-confirm');
+    showToast('✅ Fondos retirados de '+adminState.users[key].name,'success');
+    document.getElementById('fund-amount-remove').value='';
+    document.getElementById('fund-bs-remove').textContent='';
+    refreshAll();
+    renderFunds();
+  };
+  document.getElementById('modal-confirm').classList.add('open');
+}
+
+function quickAddFunds(key) {
+  goPage('fondos');
+  setTimeout(()=>{
+    document.getElementById('fund-user-add').value = key;
+    document.getElementById('fund-amount-add').focus();
+  }, 100);
+}
+
+// ===== USERS =====
+function openNewUser() {
+  document.getElementById('modal-new-user').classList.add('open');
+}
+
+function createUser() {
+  const name = document.getElementById('nu-name').value.trim();
+  const ci = document.getElementById('nu-ci').value.trim();
+  const email = document.getElementById('nu-email').value.trim();
+  const phone = document.getElementById('nu-phone').value.trim();
+  const pass = document.getElementById('nu-pass').value;
+  const balance = parseFloat(document.getElementById('nu-balance').value)||0;
+
+  if(!name||!ci||!email||!phone||!pass){showToast('⚠ Completa todos los campos','error');return;}
+  if(pass.length<8){showToast('⚠ Contraseña mínimo 8 caracteres','error');return;}
+
+  const key = name.split(' ')[0].toLowerCase()+Math.floor(Math.random()*1000);
+  adminState.users[key] = {
+    name, ci, email, phone, password:pass, balance, role:'user', active:true,
+    initials: name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase()
+  };
+  closeModal('modal-new-user');
+  showToast('✅ Usuario '+name+' creado','success');
+  refreshAll();
+  renderUsers();
+  ['nu-name','nu-ci','nu-email','nu-phone','nu-pass','nu-balance'].forEach(id=>document.getElementById(id).value='');
+}
+
+function toggleUser(key) {
+  adminState.users[key].active = !adminState.users[key].active;
+  const status = adminState.users[key].active ? 'activado' : 'bloqueado';
+  showToast('✅ Usuario '+adminState.users[key].name+' '+status,'success');
+  renderUsers();
+}
+
+// ===== RATE =====
+function updateRate() {
+  const r = parseFloat(document.getElementById('new-rate').value);
+  if(!r||r<=0){showToast('⚠ Tasa inválida','error');return;}
+
+  document.getElementById('confirm-title').textContent = '📊 Confirmar Tasa BCV';
+  document.getElementById('confirm-body').innerHTML = `
+    Tasa anterior: <b style="color:var(--muted)">Bs. ${fmtBs(adminState.bcvRate)}</b><br>
+    Nueva tasa: <b style="color:var(--gold)">Bs. ${fmtBs(r)}</b><br>
+    Esta tasa afectará todos los cálculos de la plataforma.
+  `;
+  document.getElementById('confirm-ok').onclick = () => {
+    adminState.bcvRate = r;
+    adminState.rateHistory.push({ rate:r, admin:'Administrador', date:now() });
+    closeModal('modal-confirm');
+    showToast('✅ Tasa BCV actualizada a Bs. '+fmtBs(r),'success');
+    document.getElementById('new-rate').value='';
+    document.getElementById('rate-preview').style.display='none';
+    refreshAll();
+    renderRatePage();
+  };
+  document.getElementById('modal-confirm').classList.add('open');
+}
+
+// ===== UTILS =====
+function fmtBs(n) { return n.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function now() { return new Date().toLocaleString('es-VE'); }
+
+function typeBadge(type) {
+  const types = { transfer:'<span class="badge badge-blue">Transferencia</span>', pago_movil:'<span class="badge badge-green">Pago Móvil</span>', recarga:'<span class="badge badge-gold">Recarga</span>' };
+  return types[type]||'<span class="badge badge-gray">'+type+'</span>';
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show '+(type||'');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click', e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+document.getElementById('adm-email').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('adm-pass').focus(); });
+</script>
+</body>
+</html>

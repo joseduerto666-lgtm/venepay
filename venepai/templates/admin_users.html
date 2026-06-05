@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios Administrador - VenePay</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#0f172a; color:#e2e8f0; margin:0; padding:20px; }
+        .container { max-width:1200px; margin:0 auto; }
+        h1 { margin-bottom:20px; color:#38bdf8; }
+        .top-links { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+        .top-links a, .top-links form button { background:#2563eb; color:#fff; padding:10px 16px; border:none; border-radius:10px; text-decoration:none; cursor:pointer; }
+        .top-links a:hover, .top-links form button:hover { opacity:.9; }
+        table { width:100%; border-collapse:collapse; background:#1e293b; border:1px solid #334155; }
+        th, td { padding:14px 12px; border-bottom:1px solid #334155; text-align:left; }
+        th { background:#0f172a; color:#a5f3fc; }
+        tr:hover { background:#334155; }
+        .badge { display:inline-block; padding:6px 10px; border-radius:999px; font-size:.85rem; }
+        .badge-active { background:#16a34a; color:#ecfccb; }
+        .badge-blocked { background:#dc2626; color:#fee2e2; }
+        .actions { display:flex; gap:8px; flex-wrap:wrap; }
+        .actions a, .actions form button { background:#0ea5e9; color:#fff; border:none; border-radius:10px; padding:8px 12px; text-decoration:none; cursor:pointer; }
+        .actions form button { min-width:100px; }
+        .actions a:hover, .actions form button:hover { opacity:.95; }
+        .message { padding:12px; border-radius:10px; margin-bottom:20px; background:#1e293b; border:1px solid #334155; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Usuarios Registrados</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="message">{{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="top-links">
+            <a href="/admin/panel">Volver al Panel</a>
+            <a href="/admin/usuarios">Actualizar lista</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Cédula</th>
+                    <th>Teléfono</th>
+                    <th>Banco</th>
+                    <th>Saldo</th>
+                    <th>Registro</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                <tr>
+                    <td>{{ usuario.username }}</td>
+                    <td>{{ usuario.email }}</td>
+                    <td>{{ usuario.cedula or '-' }}</td>
+                    <td>{{ usuario.telefono_pago or '-' }}</td>
+                    <td>{{ usuario.banco_codigo or '-' }}</td>
+                    <td>Bs. {{ "%.2f"|format(usuario.balance or 0) }}</td>
+                    <td>{{ usuario.fecha_registro or '-' }}</td>
+                    <td>
+                        <span class="badge {{ 'badge-blocked' if usuario.blocked else 'badge-active' }}">
+                            {{ 'Bloqueado' if usuario.blocked else 'Activo' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{{ url_for('admin_usuario_detalle', username=usuario.username) }}">Ver</a>
+                            <form action="{{ url_for('admin_usuario_toggle', username=usuario.username) }}" method="post">
+                                <button type="submit">{{ 'Desbloquear' if usuario.blocked else 'Bloquear' }}</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" style="text-align:center;padding:18px;color:#94a3b8;">No hay usuarios registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

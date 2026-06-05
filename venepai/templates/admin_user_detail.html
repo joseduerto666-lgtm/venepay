@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Usuario - VenePay</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#020617; color:#e2e8f0; margin:0; padding:20px; }
+        .container { max-width:800px; margin:0 auto; }
+        h1 { color:#38bdf8; margin-bottom:16px; }
+        .card { background:#111827; border:1px solid #334155; border-radius:16px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+        .card h2 { margin-bottom:12px; color:#fef3c7; }
+        .field { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(148,163,184,.12); }
+        .field:last-child { border:none; }
+        .label { color:#94a3b8; }
+        .value { color:#e2e8f0; font-weight:600; }
+        .buttons { margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; }
+        .buttons a, .buttons form button { padding:12px 18px; border-radius:12px; border:none; cursor:pointer; text-decoration:none; color:#fff; background:#2563eb; }
+        .buttons form button { min-width:140px; }
+        .buttons a:hover, .buttons form button:hover { opacity:.95; }
+        .status { display:inline-block; padding:8px 14px; border-radius:999px; font-size:.9rem; }
+        .status-active { background:#16a34a; color:#dcfce7; }
+        .status-blocked { background:#dc2626; color:#fee2e2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Detalle del Usuario</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="card" style="margin-bottom:18px;background:#0f172a;">
+                    <p style="color:#a5b4fc;">{{ messages[0] }}</p>
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>{{ usuario.username }}</h2>
+            <div class="field"><span class="label">Correo</span><span class="value">{{ usuario.email }}</span></div>
+            <div class="field"><span class="label">Cédula</span><span class="value">{{ usuario.cedula or '-' }}</span></div>
+            <div class="field"><span class="label">Teléfono</span><span class="value">{{ usuario.telefono_pago or '-' }}</span></div>
+            <div class="field"><span class="label">Banco</span><span class="value">{{ usuario.banco_codigo or '-' }}</span></div>
+            <div class="field"><span class="label">Saldo</span><span class="value">Bs. {{ "%.2f"|format(usuario.balance or 0) }}</span></div>
+            <div class="field"><span class="label">Registrado</span><span class="value">{{ usuario.fecha_registro or '-' }}</span></div>
+            <div class="field"><span class="label">Estado</span><span class="value"><span class="status {{ 'status-blocked' if usuario.blocked else 'status-active' }}">{{ 'Bloqueado' if usuario.blocked else 'Activo' }}</span></span></div>
+
+            <div class="buttons">
+                <a href="/admin/usuarios">Volver a la lista</a>
+                <form action="{{ url_for('admin_usuario_toggle', username=usuario.username) }}" method="post">
+                    <button type="submit">{{ 'Desbloquear' if usuario.blocked else 'Bloquear' }}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
